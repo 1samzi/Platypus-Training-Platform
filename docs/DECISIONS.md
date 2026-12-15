@@ -16,6 +16,8 @@ and `engineering.md`.
 | D-009 | 2026-12-15 | Until photography is supplied, login entrances use tinted panels and the logo is a placeholder SVG mark. | No photo or logo files in the package (mockups only). Admin-replaceable media is a later milestone. |
 | D-010 | 2026-12-15 | Modules are matched to quiz answers by their `id` field (E01, S01, T01…). | `modules.json` has no `code` field; engineering.md says "code". Same values. |
 | D-011 | 2026-12-15 | **Curriculum is admin-defined, not fixed.** The 32 modules in `modules.json` become an optional, draft *starter template* that an admin may import, edit, reorder, ignore or delete. Admins create and maintain paths, courses, modules and lessons; choose audience (role, cohort or person); set order, prerequisites, required/optional, due dates, pass mark, practice and sign-off requirements; and choose which assessments gate "Field ready" for each path. Nothing in code assumes specific module codes (E01/S15/T14) or a specific "Everyone" path. | Owner direction (15 Dec 2026): the training plan is not mapped out yet. The spec already requires "all training content editable without code"; this extends it to the structure of the curriculum and the clearance rules. See "Requirement changes" below. |
+| D-012 | 2026-12-15 | **Remember this device for 30 days.** Optional checkbox at sign-in and invite acceptance. Remembered: auth cookies last 30 days. Not remembered: browser-session cookies. The server also caps session age from `auth.sessions.created_at` (30 days remembered, 12 hours otherwise), so editing cookies cannot extend access. An admin's verified second factor lasts for the session, so a remembered admin device is not asked for a code again until the 30 days end. Deactivation still ends every session at once. | Owner request (15 Dec 2026). |
+| D-013 | 2026-12-15 | Logo redrawn as vector SVG (`public/brand/platypus-mark.svg`, also the favicon) from the supplied artwork; stacked lockup on the desktop rail. Role photos remain tinted placeholders. | Owner request; no photo assets yet. |
 
 ## Requirement changes
 
@@ -38,5 +40,14 @@ Effect on milestones:
 ## Open questions for the owner
 
 1. Email provider for invitations and password resets at staging (e.g. Resend or company SMTP).
-2. Bible translation with usage permission for verse text (needed in Milestone 4; `resources.json` has references only).
-3. Real logo and role photography files.
+2. **Bible verses (Milestone 4): owner prefers NIV.** NIV is copyrighted by Biblica. Its general
+   permission allows quoting up to 500 verses without written permission, with the required copyright
+   notice, as long as they are not a whole book or 25% of the work; other commercial and digital uses
+   need permission from Biblica. A daily-verse rotation stays well under 500 verses, but because this
+   is a company app, confirm with Biblica (biblica.com/permissions) before launch. Until then the app
+   stores each verse with translation, source and permission status (as the spec requires) and shows
+   reference-only cards for any verse without confirmed permission.
+3. Real logo files and role photography: not available yet (placeholders in use).
+4. Supabase plan: authenticator-app (TOTP) MFA is included on all plans, including Free. Only
+   phone/SMS MFA is a paid add-on. Plan choice can be settled at staging (Free is enough to start;
+   Pro adds daily backups and no project pausing, which matter for production).

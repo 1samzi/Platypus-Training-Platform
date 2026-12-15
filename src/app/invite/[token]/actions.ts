@@ -6,6 +6,7 @@ import { findOpenInvite } from "@/lib/invites.server";
 import { hashInviteToken, isWellFormedInviteToken } from "@/lib/invite-token";
 import { SetPasswordSchema } from "@/lib/validation";
 import { ROLE_HOME } from "@/lib/roles";
+import { applyRememberChoice } from "@/lib/remember.server";
 import type { FormState } from "@/components/form-status";
 
 const INVALID = "This invitation is invalid, expired, revoked or already used. Ask your admin for a new one.";
@@ -45,7 +46,8 @@ export async function acceptInvite(token: string, _prev: FormState, formData: Fo
     return { ok: false, message: INVALID };
   }
 
-  const supabase = await createClient();
+  const until = await applyRememberChoice(formData.get("remember") === "on");
+  const supabase = await createClient({ remember: until });
   const { error: signInError } = await supabase.auth.signInWithPassword({
     email: invite.email,
     password: parsed.data.password,

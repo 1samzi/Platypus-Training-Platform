@@ -2,6 +2,7 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import { signIn } from "../actions";
+import { RememberCheckbox } from "@/components/remember-checkbox";
 import { FormStatus } from "@/components/form-status";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -19,6 +20,7 @@ export function SignInForm({ entrance, next }: { entrance: string; next?: string
         <label htmlFor="password" className="field-label">Password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required className="field-input" />
       </div>
+      <RememberCheckbox />
       <FormStatus state={state} />
       <SubmitButton pendingText="Signing in…" className="btn-primary w-full">Sign in</SubmitButton>
       <p className="text-center text-sm">

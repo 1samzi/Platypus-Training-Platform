@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isRole, landingFor, type Role } from "@/lib/roles";
 import type { FormState } from "@/components/form-status";
 import { serverEnv } from "@/lib/server-env";
+import { applyRememberChoice } from "@/lib/remember.server";
 
 const SignInSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -18,7 +19,8 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
   if (!parsed.success) return { ok: false, message: "Enter your email and password." };
   const { email, password, entrance, next } = parsed.data;
 
-  const supabase = await createClient();
+  const until = await applyRememberChoice(formData.get("remember") === "on");
+  const supabase = await createClient({ remember: until });
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
     return { ok: false, message: "Email or password is incorrect." };

@@ -14,7 +14,7 @@ export default async function LoginChooser({ searchParams }: PageProps<"/login">
   return (
     <div className="space-y-8">
       <header className="flex flex-col items-center gap-3 text-center">
-        <PlatypusMark className="h-16 w-16" />
+        <PlatypusMark className="h-24 w-auto" />
         <h1 className="text-4xl font-black text-forest sm:text-5xl">Platypus Academy</h1>
         <p className="text-lg text-muted">Internal training by Platypus Window Wash. Choose your sign-in.</p>
       </header>

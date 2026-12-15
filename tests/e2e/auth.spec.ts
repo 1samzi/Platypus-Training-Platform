@@ -111,3 +111,33 @@ test("invalid invitation links are refused", async ({ page }) => {
   await page.goto("/invite/" + "x".repeat(43));
   await expect(page.getByRole("heading", { name: "This invitation can’t be used" })).toBeVisible();
 });
+
+test("remember this device keeps the session for 30 days; otherwise it ends with the browser", async ({ page, browser }) => {
+  const org = await createOrg();
+  const rep = await createMember(org, "sales");
+
+  // Not remembered: auth cookies are browser-session cookies.
+  await signInAt(page, "sales", rep.email);
+  await page.waitForURL((u) => u.pathname === "/sales");
+  const sessionCookies = (await page.context().cookies()).filter((c) => c.name.startsWith("sb-"));
+  expect(sessionCookies.length).toBeGreaterThan(0);
+  expect(sessionCookies.every((c) => c.expires === -1)).toBe(true);
+
+  // Remembered: auth cookies expire in ~30 days.
+  const ctx = await browser.newContext();
+  const p2 = await ctx.newPage();
+  await p2.goto("/login/sales");
+  await p2.getByLabel("Email").fill(rep.email);
+  await p2.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await p2.getByLabel(/Keep me signed in/).check();
+  await p2.getByRole("button", { name: "Sign in" }).click();
+  await p2.waitForURL((u) => u.pathname === "/sales");
+  const days = (s: number) => (s * 1000 - Date.now()) / 86_400_000;
+  const remembered = (await ctx.cookies()).filter((c) => c.name.startsWith("sb-"));
+  expect(remembered.length).toBeGreaterThan(0);
+  for (const c of remembered) {
+    expect(days(c.expires)).toBeGreaterThan(29);
+    expect(days(c.expires)).toBeLessThanOrEqual(30.01);
+  }
+  await ctx.close();
+});

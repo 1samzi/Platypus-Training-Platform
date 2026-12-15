@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Member } from "@/lib/auth";
 import { ROLE_HOME, ROLE_LABEL } from "@/lib/roles";
-import { Wordmark } from "@/components/logo";
+import { Lockup, Wordmark } from "@/components/logo";
 import { navFor } from "./nav-config";
 import { BottomLinks, RailLinks } from "./nav-links";
 
@@ -24,12 +24,12 @@ export function AppShell({ member, children }: { member: Member; children: React
 
       {/* Desktop: fixed left rail */}
       <aside className="on-forest fixed inset-y-0 left-0 hidden w-72 flex-col bg-forest px-4 py-6 lg:flex" aria-label="Main">
-        <Link href={ROLE_HOME[member.role]} className="mb-2 rounded-xl px-2 py-1">
-          <Wordmark />
+        <Link href={ROLE_HOME[member.role]} className="mb-6 rounded-xl px-2 py-1">
+          <Lockup />
         </Link>
-        <p className="mb-6 px-2 text-xs font-bold tracking-[0.18em] text-white/70 uppercase">
-          {member.role === "admin" ? "Admin" : "Internal training by Platypus Window Wash"}
-        </p>
+        {member.role === "admin" && (
+          <p className="-mt-3 mb-6 px-2 text-xs font-bold tracking-[0.2em] text-marigold uppercase">Admin</p>
+        )}
         <nav aria-label="Primary">
           <RailLinks items={nav.rail} />
         </nav>

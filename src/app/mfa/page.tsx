@@ -12,6 +12,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
   const { next } = await searchParams;
   const nextPath = safeNextPath(next);
   if (!session) redirect("/login");
+  if (session.expired) redirect("/auth/signout?reason=expired");
   // Password reset for an MFA-protected account (any role) passes through here.
   const resetting = nextPath === "/reset-password";
   if (!session.member && !resetting) redirect("/auth/signout?reason=inactive");
@@ -26,7 +27,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div className="flex items-center gap-3">
-        <PlatypusMark className="h-12 w-12" />
+        <PlatypusMark className="h-12 w-auto" />
         <span className="font-display text-2xl font-black text-forest">Platypus Academy</span>
       </div>
       <div className="card space-y-5">

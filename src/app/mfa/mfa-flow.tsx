@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 
 type Enrollment = { factorId: string; qr: string; secret: string };
@@ -13,27 +13,26 @@ export function MfaFlow({ mode, destination }: { mode: "enroll" | "verify"; dest
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Start each attempt exactly once, even when React runs effects twice in development.
+  const started = useRef<number | null>(null);
 
   useEffect(() => {
-    let cancelled = false;
+    if (started.current === attempt) return;
+    started.current = attempt;
     async function start() {
       setLoading(true);
       setError(null);
       const { data, error: listError } = await supabase.auth.mfa.listFactors();
       if (listError) {
-        if (!cancelled) {
-          setError("We could not load your security settings. Check your connection and retry.");
-          setLoading(false);
-        }
+        setError("We could not load your security settings. Check your connection and retry.");
+        setLoading(false);
         return;
       }
       if (mode === "verify") {
         const verified = data.totp.find((f) => f.status === "verified");
-        if (!cancelled) {
-          setFactorId(verified?.id ?? null);
-          if (!verified) setError("No authenticator is set up for this account. Contact another admin.");
-          setLoading(false);
-        }
+        setFactorId(verified?.id ?? null);
+        if (!verified) setError("No authenticator is set up for this account. Contact another admin.");
+        setLoading(false);
         return;
       }
       // Clear abandoned, unverified enrollments before starting a new one.
@@ -42,9 +41,8 @@ export function MfaFlow({ mode, destination }: { mode: "enroll" | "verify"; dest
       }
       const { data: enrolled, error: enrollError } = await supabase.auth.mfa.enroll({
         factorType: "totp",
-        friendlyName: `Authenticator ${new Date().toISOString().slice(0, 10)}`,
+        friendlyName: `Authenticator ${new Date().toISOString().slice(0, 10)} ${crypto.randomUUID().slice(0, 6)}`,
       });
-      if (cancelled) return;
       if (enrollError || !enrolled) {
         setError("We could not start setup. Retry in a moment.");
       } else {
@@ -54,9 +52,6 @@ export function MfaFlow({ mode, destination }: { mode: "enroll" | "verify"; dest
       setLoading(false);
     }
     start();
-    return () => {
-      cancelled = true;
-    };
   }, [supabase, mode, attempt]);
 
   async function onSubmit(e: React.FormEvent) {

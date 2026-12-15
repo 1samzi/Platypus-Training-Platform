@@ -1,6 +1,8 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { forbidden, redirect } from "next/navigation";
+import { rememberUntil, REMEMBER_COOKIE, sessionIsTooOld } from "@/lib/session-persistence";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_HOME, isRole, type Role } from "@/lib/roles";
 
@@ -19,6 +21,8 @@ export type Session = {
   aal: "aal1" | "aal2" | null;
   /** True when the user has a verified MFA factor. */
   hasMfaFactor: boolean;
+  /** Session is older than allowed (30 days remembered, 12 hours otherwise). */
+  expired: boolean;
 };
 
 /**
@@ -30,6 +34,11 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const { data: userData } = await supabase.auth.getUser();
   const user = userData?.user;
   if (!user) return null;
+
+  const { data: startedAt } = await supabase.rpc("my_session_started_at");
+  if (!startedAt) return null; // session no longer exists
+  const remembered = rememberUntil((await cookies()).get(REMEMBER_COOKIE)?.value) !== null;
+  const expired = sessionIsTooOld(new Date(startedAt as string), remembered);
 
   const { data: row } = await supabase
     .from("memberships")
@@ -44,6 +53,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
     member,
     aal: (aalData?.currentLevel as Session["aal"]) ?? null,
     hasMfaFactor: aalData?.nextLevel === "aal2",
+    expired,
   };
 });
 
@@ -51,6 +61,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 export async function requireMember(): Promise<Member & { aal: Session["aal"] }> {
   const session = await getSession();
   if (!session) redirect("/login");
+  if (session.expired) redirect("/auth/signout?reason=expired");
   if (!session.member) redirect("/auth/signout?reason=inactive");
   if (session.member.role === "admin" && session.aal !== "aal2") redirect("/mfa");
   return { ...session.member, aal: session.aal };
@@ -82,7 +93,7 @@ export class AuthorizationError extends Error {}
  */
 export async function assertAdmin(): Promise<Member> {
   const session = await getSession();
-  if (!session?.member || session.member.role !== "admin" || session.aal !== "aal2") {
+  if (!session?.member || session.expired || session.member.role !== "admin" || session.aal !== "aal2") {
     throw new AuthorizationError("forbidden");
   }
   return session.member;

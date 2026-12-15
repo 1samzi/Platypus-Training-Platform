@@ -13,4 +13,7 @@ export const serverEnv = {
   get appUrl() {
     return required("APP_URL").replace(/\/+$/, "");
   },
+  get secureCookies() {
+    return required("APP_URL").startsWith("https://");
+  },
 };

@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { acceptInvite } from "./actions";
+import { RememberCheckbox } from "@/components/remember-checkbox";
 import { FormStatus } from "@/components/form-status";
 import { SubmitButton } from "@/components/submit-button";
 
@@ -18,6 +19,7 @@ export function AcceptForm({ token, email }: { token: string; email: string }) {
         <label htmlFor="confirm" className="field-label">Confirm password</label>
         <input id="confirm" name="confirm" type="password" autoComplete="new-password" required className="field-input" />
       </div>
+      <RememberCheckbox />
       <FormStatus state={state} />
       <SubmitButton pendingText="Creating account…" className="btn-primary w-full">Create account</SubmitButton>
     </form>

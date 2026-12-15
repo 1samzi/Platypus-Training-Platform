@@ -18,7 +18,7 @@ export default async function RoleLogin({ params, searchParams }: PageProps<"/lo
 
   // Already signed in? Go to the home your stored role allows.
   const session = await getSession();
-  if (session?.member) redirect(session.member.role === "admin" ? "/mfa" : ROLE_HOME[session.member.role]);
+  if (session?.member && !session.expired) redirect(session.member.role === "admin" ? "/mfa" : ROLE_HOME[session.member.role]);
 
   const { next } = await searchParams;
   return (
