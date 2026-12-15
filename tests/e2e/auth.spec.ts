@@ -42,11 +42,12 @@ test("full lifecycle: admin MFA, invite, accept, role routing, deactivation", as
   // Invite a sales rep.
   const repEmail = `rep-${Date.now()}@test.platypus.local`;
   await page.goto("/admin/people");
-  await page.getByLabel("Name").fill("Jordan Lee");
-  await page.getByLabel("Email").fill(repEmail);
-  await page.getByLabel("Role").selectOption("sales");
-  await page.getByRole("button", { name: "Create invitation" }).click();
-  const link = await page.getByLabel(/Invitation link/).inputValue();
+  const inviteForm = page.getByRole("region", { name: "Invite a person" });
+  await inviteForm.getByLabel("Name", { exact: true }).fill("Jordan Lee");
+  await inviteForm.getByLabel("Email", { exact: true }).fill(repEmail);
+  await inviteForm.getByLabel("Role", { exact: true }).selectOption("sales");
+  await inviteForm.getByRole("button", { name: "Create invitation" }).click();
+  const link = await inviteForm.getByLabel(/Invitation link/).inputValue();
   expect(link).toMatch(/\/invite\/[A-Za-z0-9_-]{43}$/);
 
   // The rep accepts in a separate browser context.

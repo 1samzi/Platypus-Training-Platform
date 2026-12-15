@@ -4,11 +4,15 @@
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 
-const raw = execFileSync(process.platform === "win32" ? "pnpm.cmd" : "pnpm", ["exec", "supabase", "status", "-o", "json"], {
-  encoding: "utf8",
-  shell: process.platform === "win32",
-});
+// Run the project's Supabase CLI with this Node binary (no shell involved).
+const require = createRequire(import.meta.url);
+const pkg = require("supabase/package.json") as { bin: string | Record<string, string> };
+const binRel = typeof pkg.bin === "string" ? pkg.bin : pkg.bin.supabase;
+const cli = join(dirname(require.resolve("supabase/package.json")), binRel);
+const raw = execFileSync(process.execPath, [cli, "status", "-o", "json"], { encoding: "utf8" });
 const json = JSON.parse(raw.slice(raw.indexOf("{")));
 const url = json.API_URL;
 const publishable = json.PUBLISHABLE_KEY ?? json.ANON_KEY;

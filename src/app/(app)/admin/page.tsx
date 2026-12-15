@@ -76,7 +76,13 @@ export default async function AdminHome() {
                       <tr key={m.id}>
                         <td className="py-3 pr-4 font-bold">{m.display_name}</td>
                         <td className="py-3 pr-4">{isRole(m.role) ? ROLE_LABEL[m.role] : m.role}</td>
-                        <td className="py-3"><span className="badge bg-slate-soft text-slate-ink">No training assigned</span></td>
+                        <td className="py-3">
+                          {m.role === "admin" ? (
+                            <span className="text-muted">—</span>
+                          ) : (
+                            <span className="badge bg-slate-soft text-slate-ink">No training assigned</span>
+                          )}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

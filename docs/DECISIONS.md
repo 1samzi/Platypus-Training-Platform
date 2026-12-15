@@ -15,6 +15,25 @@ and `engineering.md`.
 | D-008 | 2026-12-15 | Milestone 1 creates only the tables it needs (organizations, memberships, cohorts, cohort_members, invites, audit_events). Course, progress and review tables arrive with Milestones 2–3. | Avoid premature schema; each milestone ships its own migration. |
 | D-009 | 2026-12-15 | Until photography is supplied, login entrances use tinted panels and the logo is a placeholder SVG mark. | No photo or logo files in the package (mockups only). Admin-replaceable media is a later milestone. |
 | D-010 | 2026-12-15 | Modules are matched to quiz answers by their `id` field (E01, S01, T01…). | `modules.json` has no `code` field; engineering.md says "code". Same values. |
+| D-011 | 2026-12-15 | **Curriculum is admin-defined, not fixed.** The 32 modules in `modules.json` become an optional, draft *starter template* that an admin may import, edit, reorder, ignore or delete. Admins create and maintain paths, courses, modules and lessons; choose audience (role, cohort or person); set order, prerequisites, required/optional, due dates, pass mark, practice and sign-off requirements; and choose which assessments gate "Field ready" for each path. Nothing in code assumes specific module codes (E01/S15/T14) or a specific "Everyone" path. | Owner direction (15 Dec 2026): the training plan is not mapped out yet. The spec already requires "all training content editable without code"; this extends it to the structure of the curriculum and the clearance rules. See "Requirement changes" below. |
+
+## Requirement changes
+
+### RC-1 (15 Dec 2026): admin-customizable training plan
+Source: owner, via project lead. The owner has not yet provided a training plan.
+
+| Area | Spec as written | Now |
+|---|---|---|
+| Curriculum | Seed the ordered outline / import all 32 modules | Admins build the curriculum. The 32 modules are an optional starter template, imported as drafts only on request, never overwriting admin edits. |
+| Paths | Everyone → both paths; Sales; Technician | Admins create any number of paths and choose who they apply to (role, cohort, individual). Shared content is reused across paths rather than hard-coded. |
+| Field ready | All required lessons + final practical (S15 / T14) | Same rule, but the admin marks which practical(s) are final for each path. |
+| Completion rules | Default 80% pass mark, configurable | Unchanged, now also editable per lesson by admins (acknowledgement, practice, quiz, sign-off). |
+| Roles | admin, sales, tech | Unchanged. Roles control access; training audiences are configured separately. |
+
+Effect on milestones:
+- **M2** still proves the full flow with one course (S02 Body language), but the admin builds it in the course builder; it is not hard-coded.
+- **M3** delivers path/course management, audiences, prerequisites and configurable clearance rules. The 32-module import becomes an optional "Load starter template" action.
+- **M1** is unaffected.
 
 ## Open questions for the owner
 

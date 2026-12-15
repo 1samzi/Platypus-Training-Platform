@@ -3,7 +3,8 @@
 ## Prerequisites
 
 - Node.js 22 or 24 LTS and pnpm 11
-- Docker Desktop (runs the local Supabase stack). On Windows this needs WSL 2.
+- Docker Desktop (runs the local Supabase stack). On Windows this needs WSL 2. If `docker` is not
+  found right after installing, open a new terminal so PATH picks it up.
 
 ## First run
 

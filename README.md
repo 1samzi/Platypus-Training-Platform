@@ -9,6 +9,9 @@ The functional spec lives **outside this repository** in `../Academy_Handbook.ht
 with `../engineering.md` for the data and API contract. Those files contain quiz answers and must never
 be committed here.
 
+The training curriculum is **defined by admins in the app** (see DECISIONS.md D-011 / RC-1); the
+supplied 32 modules are an optional starter template.
+
 - [docs/SETUP.md](docs/SETUP.md) — local setup, first admin, tests
 - [docs/DECISIONS.md](docs/DECISIONS.md) — decisions and deviations from the spec
 - [docs/SECURITY.md](docs/SECURITY.md) — how access control works and how it is tested
@@ -18,6 +21,6 @@ be committed here.
 | Milestone | Scope | State |
 |---|---|---|
 | 1 | Foundation, authentication, roles, invites, admin MFA, deactivation | In review |
-| 2 | First complete course (S02) | Not started |
-| 3 | Full training paths (32 modules) | Not started |
+| 2 | Course builder and first complete course (S02, built by an admin) | Not started |
+| 3 | Admin-defined paths, audiences, prerequisites, reviews, clearance; optional 32-module starter template | Not started |
 | 4 | Library, daily content, reminders | Not started |
