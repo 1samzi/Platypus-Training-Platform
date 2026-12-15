@@ -1,0 +1,40 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getSession } from "@/lib/auth";
+import { isRole, ROLE_HOME, safeNextPath } from "@/lib/roles";
+import { ENTRANCES } from "../entrances";
+import { SignInForm } from "./sign-in-form";
+
+export async function generateMetadata({ params }: PageProps<"/login/[role]">) {
+  const { role } = await params;
+  const e = ENTRANCES.find((x) => x.role === role);
+  return { title: e ? `${e.title} sign in` : "Sign in" };
+}
+
+export default async function RoleLogin({ params, searchParams }: PageProps<"/login/[role]">) {
+  const { role } = await params;
+  if (!isRole(role)) notFound();
+  const entrance = ENTRANCES.find((e) => e.role === role)!;
+
+  // Already signed in? Go to the home your stored role allows.
+  const session = await getSession();
+  if (session?.member) redirect(session.member.role === "admin" ? "/mfa" : ROLE_HOME[session.member.role]);
+
+  const { next } = await searchParams;
+  return (
+    <div className="mx-auto grid w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-white shadow-sm md:grid-cols-2">
+      <div className={`hidden flex-col justify-end p-8 md:flex ${entrance.panel}`} aria-hidden="true">
+        <span className="text-7xl">{entrance.emoji}</span>
+      </div>
+      <div className="space-y-6 p-6 sm:p-10">
+        <Link href="/login" className="text-sm font-bold text-forest underline underline-offset-4">← All sign-ins</Link>
+        <div>
+          <p className="text-sm font-bold tracking-[0.2em] text-muted uppercase">Platypus Academy</p>
+          <h1 className="mt-1 text-3xl font-black text-forest">{entrance.title}</h1>
+          <p className="mt-1 text-muted">{entrance.blurb}</p>
+        </div>
+        <SignInForm entrance={role} next={safeNextPath(next) ?? undefined} />
+      </div>
+    </div>
+  );
+}

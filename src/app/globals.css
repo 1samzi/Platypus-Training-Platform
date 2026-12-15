@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* Platypus Academy design tokens (DECISIONS.md D-001: marigold replaces pink for actions). */
+@theme {
+  --color-forest: #093d32;
+  --color-forest-700: #0f4c3f;
+  --color-forest-600: #1a5c4d;
+  --color-ivory: #fcf8f2;
+  --color-marigold: #f2b544;
+  --color-marigold-hover: #e0a02f;
+  --color-marigold-soft: #fbe3b0;
+  --color-mint: #74c98a;
+  --color-mint-soft: #e3f4e8;
+  --color-mint-ink: #1e6b3a;
+  --color-terracotta: #c8553d;
+  --color-terracotta-soft: #f7e1db;
+  --color-terracotta-ink: #9a3a26;
+  --color-slate-soft: #e3ecf5;
+  --color-slate-ink: #2f4a66;
+  --color-ink: #1f2a27;
+  --color-muted: #55635e;
+  --color-line: #e7e1d6;
+  --color-mascot: #f4a6b8;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Visible keyboard focus everywhere (forest on light, marigold on the green rail). */
+:focus-visible {
+  outline: 3px solid var(--color-forest);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.on-forest :focus-visible {
+  outline-color: var(--color-marigold);
+}
+
+@utility btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-primary {
+  @apply btn bg-marigold text-forest hover:bg-marigold-hover;
+}
+
+@utility btn-secondary {
+  @apply btn border-2 border-forest bg-white text-forest hover:bg-mint-soft;
+}
+
+@utility btn-danger {
+  @apply btn border-2 border-terracotta bg-white text-terracotta-ink hover:bg-terracotta-soft;
+}
+
+@utility btn-sm {
+  @apply min-h-9 rounded-lg px-3 py-1.5 text-sm;
+}
+
+@utility card {
+  @apply rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(9,61,50,0.06)] sm:p-6;
+}
+
+@utility field-label {
+  @apply mb-1.5 block text-sm font-bold text-ink;
+}
+
+@utility field-input {
+  @apply block min-h-11 w-full rounded-xl border-2 border-line bg-white px-3.5 py-2 text-base text-ink placeholder:text-muted/70 focus:border-forest;
+}
+
+@utility badge {
+  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold;
+}
