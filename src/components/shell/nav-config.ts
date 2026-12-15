@@ -9,11 +9,12 @@ export function navFor(role: Role): { rail: NavItem[]; bottom: NavItem[] } {
     const rail: NavItem[] = [
       { href: "/admin", label: "Dashboard", icon: "home" },
       { href: "/admin/people", label: "People", icon: "people" },
+      { href: "/admin/courses", label: "Courses", icon: "training" },
       { href: "/settings", label: "Settings", icon: "settings" },
     ];
     return {
       rail,
-      bottom: [rail[0], rail[1], { href: "/more", label: "More", icon: "more" }],
+      bottom: [rail[0], rail[1], rail[2], { href: "/more", label: "More", icon: "more" }],
     };
   }
   const home = role === "sales" ? "/sales" : "/tech";

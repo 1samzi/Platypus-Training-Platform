@@ -20,7 +20,7 @@ supplied 32 modules are an optional starter template.
 
 | Milestone | Scope | State |
 |---|---|---|
-| 1 | Foundation, authentication, roles, invites, admin MFA, deactivation | In review |
-| 2 | Course builder and first complete course (S02, built by an admin) | Not started |
+| 1 | Foundation, authentication, roles, invites, admin MFA, deactivation | Done |
+| 2 | Course builder and first complete course (S02, built by an admin) | In review |
 | 3 | Admin-defined paths, audiences, prerequisites, reviews, clearance; optional 32-module starter template | Not started |
 | 4 | Library, daily content, reminders | Not started |

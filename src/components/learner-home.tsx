@@ -1,0 +1,87 @@
+import Link from "next/link";
+import type { Member } from "@/lib/auth";
+import { getMyEnrollments, lessonTitles } from "@/lib/learning.server";
+import { nextDue, progressOf, resumeTarget, upcoming } from "@/lib/progress";
+import { formatDate } from "@/lib/dates";
+import { EmptyState, ProgressBar } from "@/components/ui";
+
+export async function LearnerProgressCard({ member }: { member: Member }) {
+  const { data: enrollments, error } = await getMyEnrollments(member.id);
+  if (error) {
+    return (
+      <p role="alert" className="rounded-xl bg-terracotta-soft p-4 font-semibold text-terracotta-ink">
+        We could not load your training. Refresh the page to retry.
+      </p>
+    );
+  }
+  const progress = progressOf(enrollments);
+  if (progress.total === 0 && enrollments.length === 0) {
+    return (
+      <section aria-labelledby="next-step" className="card space-y-4">
+        <h2 id="next-step" className="text-2xl font-black text-forest">Your next step</h2>
+        <EmptyState title="No training assigned">
+          Your admin will assign your onboarding. When they do, your next lesson, due date and progress will
+          appear here with a Start onboarding button.
+        </EmptyState>
+      </section>
+    );
+  }
+  const resume = resumeTarget(enrollments);
+  const due = nextDue(enrollments);
+  const titles = lessonTitles(enrollments);
+  const next = upcoming(enrollments).slice(0, 3);
+  const resumeInfo = resume ? titles.get(resume.requirementId) : null;
+
+  return (
+    <div className="space-y-6">
+      <section aria-labelledby="progress-heading" className="card space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="progress-heading" className="text-2xl font-black text-forest">
+            {progress.percent === null ? "No required lessons" : `${progress.percent}% complete`}
+          </h2>
+          <p className="text-muted">
+            {progress.completed} of {progress.total} required lessons
+            {due && <> · next due <strong className="text-ink">{formatDate(due)}</strong></>}
+          </p>
+        </div>
+        <ProgressBar value={progress.percent ?? 0} label="Training progress" />
+        {resume ? (
+          <Link href={`/lesson/${resume.requirementId}`} className="btn-primary w-full justify-between py-4 text-left sm:w-auto sm:min-w-96" data-testid="resume">
+            <span className="flex flex-col">
+              <span className="text-lg">{resume.started ? "Resume" : "Start onboarding"}</span>
+              <span className="text-sm font-semibold">{resumeInfo?.title}</span>
+            </span>
+            <span aria-hidden="true">›</span>
+          </Link>
+        ) : (
+          <p className="rounded-xl bg-mint-soft px-4 py-3 font-bold text-mint-ink">All assigned lessons are complete. Nice work.</p>
+        )}
+      </section>
+
+      {next.length > 0 && (
+        <section aria-labelledby="upcoming-heading" className="card">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 id="upcoming-heading" className="text-2xl font-black text-forest">Up next</h2>
+            <Link href="/training" className="font-bold text-forest underline underline-offset-4">All training →</Link>
+          </div>
+          <ul className="divide-y divide-line">
+            {next.map(({ req }) => {
+              const info = titles.get(req.id)!;
+              return (
+                <li key={req.id}>
+                  <Link href={`/lesson/${req.id}`} className="flex min-h-14 items-center justify-between gap-3 py-3">
+                    <span>
+                      <span className="block font-bold">{info.title}</span>
+                      <span className="text-sm text-muted">{info.course}</span>
+                    </span>
+                    <span className="shrink-0 text-sm text-muted">{info.minutes} min</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -32,7 +32,23 @@ member on the server, and Postgres row level security enforces the same rules in
 - Single use, 7-day expiry (72 hours for the bootstrap admin), revoked by resend or revoke.
 - Accepting creates the auth user then atomically claims the invite; if the claim fails, the user is deleted.
 
+## Quiz answers and grading
+- Correct answers and explanations live in `question_keys`, which has no grants for browser roles at
+  all. Learners read only `questions` (prompt and options), and only for course versions they are
+  assigned.
+- Grading runs in the database (`submit_attempt`). Each attempt carries a request key, so a double
+  submit is stored once. Attempts cannot be edited or deleted. Explanations are returned only for a
+  passing attempt.
+- Learners cannot write progress or attempt rows directly; they call functions that only ever move
+  their own record forward.
+- Published course versions, their lessons, questions and keys are read-only (enforced by triggers).
+
 ## Tested by
+- `tests/integration/courses.test.ts`: answer keys unreadable by learners, unassigned content hidden,
+  forged scores and completions refused, duplicate submissions, pass/fail at 80%, immutability of
+  attempts and published versions, version pinning, private notes.
+- `tests/e2e/course.spec.ts`: the Milestone 2 acceptance flow, including a check that the lesson page
+  sent to the learner contains no answers or explanations.
 - `tests/integration/rls.test.ts`: cross-user reads, self-promotion, admin functions as a learner,
   anonymous access, admin without MFA, cross-organization access, self-change, last admin, audit
   immutability, deactivation of a live session, invite reuse/resend/revoke/expiry/mismatch.
