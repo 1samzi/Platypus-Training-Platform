@@ -1,4 +1,4 @@
-type DbError = { message?: string; hint?: string | null; code?: string } | null | undefined;
+export type DbError = { message?: string; hint?: string | null; code?: string } | null | undefined;
 
 const MESSAGES: Record<string, string> = {
   forbidden: "You do not have permission to do that.",

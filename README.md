@@ -22,5 +22,5 @@ supplied 32 modules are an optional starter template.
 |---|---|---|
 | 1 | Foundation, authentication, roles, invites, admin MFA, deactivation | Done |
 | 2 | Course builder and first complete course (S02, built by an admin) | Done |
-| 3 | Admin-defined paths, audiences, prerequisites, reviews, clearance; optional 32-module starter template | In review |
-| 4 | Library, daily content, reminders | Not started |
+| 3 | Admin-defined paths, audiences, prerequisites, reviews, clearance; optional 32-module starter template | Done |
+| 4 | Library (shelves, search, filters, saved items), daily cards with optional private verses, in-app reminders | In review |

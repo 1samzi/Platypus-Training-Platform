@@ -1,0 +1,109 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { requireRole } from "@/lib/auth";
+import { EmptyState, PageHeader } from "@/components/ui";
+import { Notice } from "@/components/form-status";
+import { DailyCard } from "@/components/daily-card";
+import { calgaryToday, getDailyEntries, previewDaily, type DailyEntry } from "@/lib/daily.server";
+import { AUDIENCE_LABEL } from "@/lib/library";
+import { formatDate } from "@/lib/dates";
+
+export const metadata: Metadata = { title: "Daily cards" };
+
+function EntryRow({ e }: { e: DailyEntry }) {
+  return (
+    <li>
+      <Link href={`/admin/daily/${e.id}`} className="flex min-h-16 flex-wrap items-center justify-between gap-2 px-5 py-3" data-testid={`daily-${e.quote}`}>
+        <span className="min-w-0">
+          <span className="block font-bold text-forest">“{e.quote}”</span>
+          <span className="text-sm text-muted">
+            {e.local_date ? formatDate(`${e.local_date}T12:00:00-07:00`) : `#${e.position}`}
+            {e.theme && <> · {e.theme}</>} · {AUDIENCE_LABEL[e.audience]}
+            {e.verse_reference && <> · {e.verse_reference}</>}
+          </span>
+        </span>
+        <span className="flex gap-2">
+          {e.verse_text && e.verse_permission !== "granted" && <span className="badge bg-slate-soft text-slate-ink">Reference only</span>}
+          <span className={`badge ${e.status === "published" ? "bg-mint-soft text-mint-ink" : e.status === "draft" ? "bg-pink-soft text-forest" : "bg-line text-muted"}`}>
+            {e.status === "published" ? "Published" : e.status === "draft" ? "Draft" : "Archived"}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+export default async function AdminDaily({ searchParams }: PageProps<"/admin/daily">) {
+  const member = await requireRole("admin");
+  const sp = await searchParams;
+  const today = calgaryToday();
+  const date = typeof sp.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : today;
+  const [{ entries, error }, sales, tech] = await Promise.all([
+    getDailyEntries(),
+    previewDaily(member.org_id, "sales", date),
+    previewDaily(member.org_id, "tech", date),
+  ]);
+  const rotation = entries.filter((e) => !e.local_date);
+  const dated = entries.filter((e) => e.local_date);
+
+  return (
+    <>
+      <PageHeader eyebrow="Admin" title="Daily cards">
+        <p className="max-w-prose text-lg text-muted">
+          One card per Calgary calendar day, changing at midnight. A dated card replaces the rotation on its day.
+          Verses are optional for learners and never affect training.
+        </p>
+      </PageHeader>
+      {sp.deleted === "1" && <div className="mb-4"><Notice tone="success">Card deleted.</Notice></div>}
+
+      <section aria-labelledby="preview-heading" className="mb-8 space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="preview-heading" className="text-2xl font-black text-forest">
+            Preview · {date === today ? "today" : formatDate(`${date}T12:00:00-07:00`)}
+          </h2>
+          <form method="get" className="flex items-end gap-2">
+            <div>
+              <label htmlFor="preview-date" className="field-label">Date</label>
+              <input id="preview-date" name="date" type="date" defaultValue={date} className="field-input" />
+            </div>
+            <button type="submit" className="btn-secondary">Preview</button>
+          </form>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {([["Sales reps", sales], ["Technicians", tech]] as const).map(([label, card]) => (
+            <div key={label} className="space-y-2">
+              <p className="text-sm font-bold tracking-wide text-muted uppercase">{label} see</p>
+              {card ? <DailyCard card={card} /> : <EmptyState title="No card">Nothing is published for this audience, so the card is hidden.</EmptyState>}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="mb-4 flex justify-end">
+        <Link href="/admin/daily/new" className="btn-primary">New card</Link>
+      </div>
+      {error ? (
+        <p role="alert" className="rounded-xl bg-terracotta-soft p-4 font-semibold text-terracotta-ink">Could not load daily cards. Refresh to retry.</p>
+      ) : (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section aria-labelledby="rotation-heading">
+            <h2 id="rotation-heading" className="mb-3 text-2xl font-black text-forest">Rotation ({rotation.length})</h2>
+            {rotation.length ? (
+              <ul className="card divide-y divide-line p-0 sm:p-0">{rotation.map((e) => <EntryRow key={e.id} e={e} />)}</ul>
+            ) : (
+              <EmptyState title="No rotation yet">Add a few cards; learners see one per day in order.</EmptyState>
+            )}
+          </section>
+          <section aria-labelledby="dated-heading">
+            <h2 id="dated-heading" className="mb-3 text-2xl font-black text-forest">Dated cards ({dated.length})</h2>
+            {dated.length ? (
+              <ul className="card divide-y divide-line p-0 sm:p-0">{dated.map((e) => <EntryRow key={e.id} e={e} />)}</ul>
+            ) : (
+              <EmptyState title="No dated cards">Use a dated card for a holiday or a team event.</EmptyState>
+            )}
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

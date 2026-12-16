@@ -66,8 +66,12 @@ describe("due dates", () => {
     expect(isOverdue("2027-01-01T00:00:00Z", "x", Date.parse("2027-01-02"))).toBe(false);
   });
   it("a picked date means the end of that day in Calgary", () => {
-    expect(endOfCalgaryDay("2027-01-15")).toBe("2027-01-16T06:59:59.000Z"); // MST, UTC-7
-    expect(endOfCalgaryDay("2027-07-15")).toBe("2027-07-16T05:59:59.000Z"); // MDT, UTC-6
+    expect(endOfCalgaryDay("2026-01-15")).toBe("2026-01-16T06:59:59.000Z"); // MST, UTC-7
+    expect(endOfCalgaryDay("2026-10-31")).toBe("2026-11-01T05:59:59.000Z"); // MDT, UTC-6
+    // Alberta stays on UTC-6 from 1 Nov 2026 (tzdata 2026c), whatever the runtime's ICU says.
+    expect(endOfCalgaryDay("2026-11-01")).toBe("2026-11-02T05:59:59.000Z");
+    expect(endOfCalgaryDay("2027-01-15")).toBe("2027-01-16T05:59:59.000Z");
+    expect(endOfCalgaryDay("2027-07-15")).toBe("2027-07-16T05:59:59.000Z");
   });
 });
 

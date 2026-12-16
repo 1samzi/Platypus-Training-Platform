@@ -1,6 +1,8 @@
 import { toEmbedUrl } from "@/lib/video";
 
-export function VideoEmbed({ url, title }: { url: string; title: string }) {
+const LESSON_NOTE = "Watching is not tracked; complete the steps below to finish the lesson.";
+
+export function VideoEmbed({ url, title, note = LESSON_NOTE }: { url: string; title: string; note?: string }) {
   const embed = toEmbedUrl(url);
   return (
     <figure className="space-y-2">
@@ -22,7 +24,7 @@ export function VideoEmbed({ url, title }: { url: string; title: string }) {
         <a href={url} target="_blank" rel="noopener noreferrer" className="font-bold text-forest underline underline-offset-4">
           Open it in a new tab
         </a>
-        . Watching is not tracked; complete the steps below to finish the lesson.
+        . {note}
       </figcaption>
     </figure>
   );

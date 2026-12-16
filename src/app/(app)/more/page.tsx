@@ -21,6 +21,13 @@ export default async function More() {
             </Link>
           </li>
         ))}
+        {member.role !== "admin" && (
+          <li>
+            <Link href="/notifications" className="flex min-h-14 items-center justify-between px-5 font-bold text-forest">
+              Updates <span aria-hidden="true">›</span>
+            </Link>
+          </li>
+        )}
         <li>
           <Link href="/settings" className="flex min-h-14 items-center justify-between px-5 font-bold text-forest">
             Settings <span aria-hidden="true">›</span>

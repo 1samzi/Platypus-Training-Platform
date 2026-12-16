@@ -3,6 +3,7 @@ import type { Member } from "@/lib/auth";
 import { ROLE_HOME, ROLE_LABEL } from "@/lib/roles";
 import { Lockup, Wordmark } from "@/components/logo";
 import { navFor } from "./nav-config";
+import { Icon } from "./icons";
 import { BottomLinks, RailLinks } from "./nav-links";
 
 function initials(name: string) {
@@ -14,7 +15,22 @@ function initials(name: string) {
     .join("");
 }
 
-export function AppShell({ member, children }: { member: Member; children: React.ReactNode }) {
+function Bell({ unread, className }: { unread: number; className: string }) {
+  const label = unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
+  return (
+    <Link href="/notifications" aria-label={label} className={`relative flex items-center justify-center rounded-full ${className}`} data-testid="bell">
+      <Icon name="bell" />
+      {unread > 0 && (
+        <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-pink px-1 text-xs font-bold text-white" aria-hidden="true">
+          {unread > 9 ? "9+" : unread}
+        </span>
+      )}
+    </Link>
+  );
+}
+
+export function AppShell({ member, unread = 0, children }: { member: Member; unread?: number; children: React.ReactNode }) {
+  const learner = member.role !== "admin";
   const nav = navFor(member.role);
   return (
     <div className="min-h-dvh lg:pl-72">
@@ -33,6 +49,13 @@ export function AppShell({ member, children }: { member: Member; children: React
         <nav aria-label="Primary">
           <RailLinks items={nav.rail} />
         </nav>
+        {learner && (
+          <Link href="/notifications" className="mt-4 flex min-h-12 items-center gap-3 rounded-xl px-4 font-bold text-white/90 hover:bg-forest-700 hover:text-white">
+            <Icon name="bell" />
+            Updates
+            {unread > 0 && <span className="ml-auto rounded-full bg-pink px-2 py-0.5 text-xs font-bold text-white">{unread}<span className="sr-only"> unread</span></span>}
+          </Link>
+        )}
         <div className="mt-auto flex items-center gap-3 border-t border-white/15 px-2 pt-5">
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-mint-soft font-bold text-forest" aria-hidden="true">
             {initials(member.display_name)}
@@ -54,8 +77,11 @@ export function AppShell({ member, children }: { member: Member; children: React
         <Link href={ROLE_HOME[member.role]} className="rounded-lg">
           <Wordmark />
         </Link>
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint-soft font-bold text-forest" aria-label={member.display_name}>
-          {initials(member.display_name)}
+        <span className="flex items-center gap-3">
+          {learner && <Bell unread={unread} className="h-10 w-10 text-white" />}
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint-soft font-bold text-forest" aria-label={member.display_name}>
+            {initials(member.display_name)}
+          </span>
         </span>
       </header>
 

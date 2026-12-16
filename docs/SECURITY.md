@@ -52,7 +52,22 @@ member on the server, and Postgres row level security enforces the same rules in
 - The CSV export is an admin-only route that uses the same row-level security as the dashboard.
 - The starter import function can be called only with the secret key (no browser role has access).
 
+## Library, daily cards and reminders
+- Learners read only published library items for their role; drafts and other roles' items are a
+  404 even by direct URL. Only admins write items, shelves and daily cards.
+- Items cannot be published until their rights are confirmed; videos are limited to YouTube and
+  Vimeo; links must be https.
+- Saved items, the verse preference and reminders are private to their owner. Admins cannot read
+  them. Learners can only mark their reminders read; they cannot create or edit them.
+- Learners never read the daily table; `daily_card()` returns only today's card. Verse text is
+  returned only when permission for that translation is recorded as confirmed.
+- Nothing in these tables feeds completion, progress or clearance.
+
 ## Tested by
+- `tests/integration/daily-use.test.ts`: role/draft visibility, rights and URL rules, private saved
+  items and preferences, Calgary-midnight rotation, dated overrides, verse permission, reminders
+  once per event and owner-only, deactivated users, starter library import.
+- `tests/e2e/daily-use.spec.ts`: the Milestone 4 acceptance flow on desktop and phone.
 - `tests/integration/paths.test.ts`: locks, cycles, audience assignment, shared-course reuse,
   cross-role isolation, evidence and review rules, exactly-one clearance, revocation.
 - `tests/integration/starter-import.test.ts`: all-or-nothing validation, no duplicates on re-run.

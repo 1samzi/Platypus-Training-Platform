@@ -1,4 +1,5 @@
 import { AuthorizationError, assertAdmin } from "@/lib/auth";
+import { calgaryDate } from "@/lib/dates";
 import { loadReport } from "@/lib/report.server";
 import { filterReport, toCsv } from "@/lib/report";
 
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
   const { rows, failed } = await loadReport();
   if (failed) return new Response("Could not build the report", { status: 500 });
   const filtered = filterReport(rows, { role: sp.get("role") ?? "", cohort: sp.get("cohort") ?? "", status: sp.get("status") ?? "" });
-  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton" }).format(new Date());
+  const date = calgaryDate();
   return new Response(toCsv(filtered), {
     headers: {
       "content-type": "text/csv; charset=utf-8",

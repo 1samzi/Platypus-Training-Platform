@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatDate } from "@/lib/dates";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +33,7 @@ function isExpired(iso: string) {
   return new Date(iso).getTime() <= Date.now();
 }
 
-const date = new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeZone: "America/Edmonton" });
+const date = { format: (d: Date) => formatDate(d.toISOString()) };
 
 function StatusBadge({ active }: { active: boolean }) {
   return active ? (

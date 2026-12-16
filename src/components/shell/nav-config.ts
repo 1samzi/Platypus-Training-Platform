@@ -1,6 +1,6 @@
 import type { Role } from "@/lib/roles";
 
-export type NavIcon = "home" | "training" | "library" | "progress" | "settings" | "people" | "more";
+export type NavIcon = "home" | "training" | "library" | "progress" | "settings" | "people" | "more" | "bell" | "sun" | "path";
 export type NavItem = { href: string; label: string; icon: NavIcon };
 
 // Team and Achievements are hidden for learners in v1 (handbook).
@@ -10,8 +10,10 @@ export function navFor(role: Role): { rail: NavItem[]; bottom: NavItem[] } {
       { href: "/admin", label: "Dashboard", icon: "home" },
       { href: "/admin/people", label: "People", icon: "people" },
       { href: "/admin/reviews", label: "Reviews", icon: "progress" },
-      { href: "/admin/paths", label: "Paths", icon: "library" },
+      { href: "/admin/paths", label: "Paths", icon: "path" },
       { href: "/admin/courses", label: "Courses", icon: "training" },
+      { href: "/admin/library", label: "Library", icon: "library" },
+      { href: "/admin/daily", label: "Daily cards", icon: "sun" },
       { href: "/settings", label: "Settings", icon: "settings" },
     ];
     return {

@@ -278,6 +278,81 @@ async function ensurePathEnrollment(db: SupabaseClient, orgId: string, membershi
   }
 }
 
+// ---------------------------------------------------------------------------
+// Milestone 4: library items, a short daily rotation and one saved item.
+// Fictional demo text; no invented media URLs (spec).
+// ---------------------------------------------------------------------------
+
+type DemoResource = {
+  code: string; shelf: string; format: "book" | "video" | "link" | "script" | "guide"; title: string; author?: string;
+  audience: "everyone" | "sales" | "tech"; rights: "pending" | "owned" | "licensed" | "link_only";
+  status?: "draft" | "published"; minutes?: number; takeaway?: string; exercise?: string; purpose?: string; next_action?: string;
+};
+const RESOURCES: DemoResource[] = [
+  { code: "DEMO-ATOMIC", shelf: "Self-development", format: "book", title: "Atomic Habits", author: "James Clear", audience: "everyone", rights: "link_only",
+    takeaway: "Small actions repeated every day beat occasional big efforts. Attach practice to something you already do.",
+    exercise: "Choose a cue for daily pitch practice." },
+  { code: "DEMO-SPIN", shelf: "Sales books", format: "book", title: "SPIN Selling", author: "Neil Rackham", audience: "sales", rights: "link_only",
+    takeaway: "Good questions about the homeowner's situation and priorities do more than a longer pitch.",
+    exercise: "Write two discovery questions about the homeowner's priorities." },
+  { code: "DEMO-OPENER", shelf: "Scripts", format: "script", title: "Demo: Doorstep opener", audience: "sales", rights: "owned", minutes: 3,
+    takeaway: "Step back after knocking. \"Hi, I'm Jordan with Platypus Window Wash. Do you have a minute for a quick question?\" Then pause.",
+    exercise: "Say the opener once rushed and once with a pause. Which gave the listener room to answer?",
+    next_action: "Use the pause on your first door today." },
+  { code: "DEMO-NO", shelf: "Motivation", format: "link", title: "Demo: Recovering after a no", audience: "everyone", rights: "owned", minutes: 4,
+    takeaway: "A no ends one conversation, not your day. Thank them, clear the path and give the next door a fresh start.",
+    next_action: "Thank the next person who declines." },
+  { code: "DEMO-LADDER", shelf: "Field guides", format: "guide", title: "Demo: Ladder setup checklist", audience: "tech", rights: "owned", minutes: 5,
+    takeaway: "Fictional demo checklist. Real procedures come from the company once approved.",
+    exercise: "Walk a crew lead through your setup out loud." },
+  { code: "DEMO-VIDEO-SLOT", shelf: "Demonstrations", format: "video", title: "Demo: Founder welcome (slot)", audience: "everyone", rights: "pending", status: "draft",
+    purpose: "Placeholder until the real welcome video is recorded." },
+];
+const DAILY = [
+  { code: "DEMO-DAILY-1", theme: "Courage", quote: "Give the next door a fresh start.", verse_reference: "Psalm 56:3", action: "Pause after your first question today." },
+  { code: "DEMO-DAILY-2", theme: "Listening", quote: "Let the homeowner finish the thought.", verse_reference: "James 1:19", action: "Pause before responding." },
+  { code: "DEMO-DAILY-3", theme: "Rejection", quote: "A respectful exit is part of a good pitch.", verse_reference: "Joshua 1:9", action: "Practise thanking someone who declines." },
+];
+
+async function ensureLibraryAndDaily(db: SupabaseClient, orgId: string, saverMembershipId: string) {
+  const shelves = await must(db.from("library_shelves").select("id, name").eq("org_id", orgId), "shelves");
+  const shelfId = (name: string) => shelves.find((s) => s.name === name)?.id;
+  let saved: string | null = null;
+  for (const r of RESOURCES) {
+    const { data: existing } = await db.from("resources").select("id").eq("org_id", orgId).eq("seed_code", r.code).maybeSingle();
+    let id = existing?.id as string | undefined;
+    if (!id) {
+      const shelf = shelfId(r.shelf);
+      if (!shelf) continue; // shelf renamed or removed by an admin
+      const row = await must(
+        db.from("resources").insert({
+          org_id: orgId, shelf_id: shelf, format: r.format, title: r.title, author: r.author ?? "", audience: r.audience,
+          rights: r.rights, status: r.status ?? "published", minutes: r.minutes ?? null, takeaway: r.takeaway ?? "",
+          exercise: r.exercise ?? "", purpose: r.purpose ?? "", next_action: r.next_action ?? "",
+          source: "Fictional demo content", seed_code: r.code,
+        }).select("id").single(),
+        "resource",
+      );
+      id = row.id as string;
+    }
+    if (r.code === "DEMO-ATOMIC") saved = id;
+  }
+  if (saved) {
+    await db.from("bookmarks").upsert({ org_id: orgId, membership_id: saverMembershipId, resource_id: saved }, { ignoreDuplicates: true });
+  }
+  for (const [i, d] of DAILY.entries()) {
+    const { data: existing } = await db.from("daily_entries").select("id").eq("org_id", orgId).eq("seed_code", d.code).maybeSingle();
+    if (existing) continue;
+    await must(
+      db.from("daily_entries").insert({
+        org_id: orgId, position: 100 + i, theme: d.theme, quote: d.quote, action: d.action,
+        verse_reference: d.verse_reference, status: "published", seed_code: d.code,
+      }).select("id").single(),
+      "daily",
+    );
+  }
+}
+
 async function main() {
   const { values } = parseArgs({ options: { org: { type: "string" } } });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -299,11 +374,15 @@ async function main() {
   const techPath = await ensurePath(db, org.id, "Demo: Technician onboarding", [course, techPractical]);
   // Avery's sign-off waits for review; Casey is fully cleared.
   const practicalState: Record<string, PracticalState> = { avery: "pending", casey: "approved" };
+  const members = new Map<string, string>();
   for (const p of PEOPLE) {
     const membershipId = await ensurePerson(db, org.id, p, cohorts.get(p.cohort)!);
+    members.set(p.key, membershipId);
     await ensureEnrollment(db, org.id, membershipId, course, p);
     await ensurePathEnrollment(db, org.id, membershipId, p.role === "sales" ? salesPath : techPath, p.role === "sales" ? salesPractical : techPractical, practicalState[p.key] ?? "none");
   }
+
+  await ensureLibraryAndDaily(db, org.id, members.get("avery")!);
 
   console.log(`\nDemo data ready in "${org.name}".`);
   console.log("Sign in at http://localhost:3000/login with any of these (password is DEMO_PASSWORD in scripts/seed-demo.ts):\n");

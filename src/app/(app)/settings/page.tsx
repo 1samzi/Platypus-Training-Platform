@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import { requireMember } from "@/lib/auth";
 import { ROLE_LABEL } from "@/lib/roles";
 import { PageHeader } from "@/components/ui";
+import { getShowVerse } from "@/lib/library.server";
+import { VerseForm } from "./verse-form";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function Settings() {
   const member = await requireMember();
+  const showVerse = member.role === "admin" ? null : await getShowVerse();
   return (
     <>
       <PageHeader eyebrow="Settings" title="Your account" />
@@ -20,6 +23,12 @@ export default async function Settings() {
           </dl>
           <p className="text-sm text-muted">Your role is set by your admin. Contact them if anything here is wrong.</p>
         </section>
+        {showVerse !== null && (
+          <section id="verses" className="card space-y-4 scroll-mt-24" aria-labelledby="verses-heading">
+            <h2 id="verses-heading" className="text-xl font-black text-forest">Daily card</h2>
+            <VerseForm showVerse={showVerse} />
+          </section>
+        )}
         <section className="card space-y-4" aria-labelledby="security">
           <h2 id="security" className="text-xl font-black text-forest">Security</h2>
           {member.role === "admin" && <p>Two-step verification is <strong>on</strong> for this account.</p>}

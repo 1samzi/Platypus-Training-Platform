@@ -1,16 +1,18 @@
 /**
  * Optional starter template: imports the supplied modules as DRAFT courses plus draft
- * "Sales onboarding" and "Technician onboarding" paths. Admins review, edit and publish them.
+ * "Sales onboarding" and "Technician onboarding" paths, and resources.json (books, video
+ * candidates and the seven-day daily rotation) as DRAFT library items and daily cards.
+ * Admins review, confirm rights, edit and publish them.
  * Re-running is safe: existing module codes are skipped and admin edits are never overwritten.
  *
  *   pnpm import:starter --org "Platypus Window Wash"
- *   pnpm import:starter --org "..." --modules ../modules.json --keys ../server-only-keys.json
+ *   pnpm import:starter --org "..." --modules ../modules.json --keys ../server-only-keys.json --resources ../resources.json
  *
  * Runs server-side with the secret key. The answer-key file stays outside the repository and is
  * only ever sent to the database. Any invalid row aborts the whole import (one transaction).
  */
 import { config } from "dotenv";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
@@ -26,6 +28,7 @@ async function main() {
       org: { type: "string" },
       modules: { type: "string", default: "../modules.json" },
       keys: { type: "string", default: "../server-only-keys.json" },
+      resources: { type: "string", default: "../resources.json" },
       yes: { type: "boolean", default: false },
     },
   });
@@ -62,7 +65,20 @@ async function main() {
     process.exit(1);
   }
   console.log(`Starter template: ${data.courses_created} draft courses created, ${data.courses_skipped} already present, ${data.paths_created} draft paths created.`);
-  console.log("Review and publish them under Courses and Paths.");
+
+  const resourcesPath = resolve(values.resources!);
+  if (existsSync(resourcesPath)) {
+    const resources = JSON.parse(readFileSync(resourcesPath, "utf8"));
+    const res = await db.rpc("import_starter_resources", { p_org: orgs[0]!.id, p_resources: resources });
+    if (res.error) {
+      console.error(`Library import failed, nothing in the library was changed: ${res.error.message}`);
+      process.exit(1);
+    }
+    console.log(`Library and daily cards: ${res.data.created} draft items created.`);
+  } else {
+    console.log(`No ${values.resources} found; library import skipped.`);
+  }
+  console.log("Review and publish them under Courses, Paths, Library and Daily cards.");
 }
 
 main();

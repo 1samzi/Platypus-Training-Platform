@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { formatDateTime } from "@/lib/dates";
 import { FormStatus } from "@/components/form-status";
 import { SubmitButton } from "@/components/submit-button";
 import { ROLE_LABEL, ROLES } from "@/lib/roles";
@@ -18,7 +19,7 @@ export type CohortOption = { id: string; label: string };
 
 function formatExpiry(iso?: string) {
   if (!iso) return "";
-  return new Intl.DateTimeFormat("en-CA", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Edmonton" }).format(new Date(iso));
+  return formatDateTime(iso);
 }
 
 function InviteLink({ state }: { state: PeopleState }) {
