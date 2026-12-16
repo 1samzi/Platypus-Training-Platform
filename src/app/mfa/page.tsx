@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { ROLE_HOME, safeNextPath } from "@/lib/roles";
-import { PlatypusMark } from "@/components/logo";
+import { BrandWordmark, PlatypusMark } from "@/components/logo";
 import { MfaFlow } from "./mfa-flow";
 
 export const metadata: Metadata = { title: "Two-step verification" };
@@ -28,7 +28,7 @@ export default async function MfaPage({ searchParams }: PageProps<"/mfa">) {
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div className="flex items-center gap-3">
         <PlatypusMark className="h-12 w-auto" />
-        <span className="font-display text-2xl font-black text-forest">Platypus Academy</span>
+        <BrandWordmark variant="horizontal" className="h-6 w-auto" priority />
       </div>
       <div className="card space-y-5">
         <MfaFlow mode={session.hasMfaFactor ? "verify" : "enroll"} destination={destination} />

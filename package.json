@@ -17,7 +17,8 @@
     "db:env": "tsx scripts/write-env.ts",
     "setup:admin": "tsx scripts/setup-admin.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
-    "import:starter": "tsx scripts/import-starter.ts"
+    "import:starter": "tsx scripts/import-starter.ts",
+    "brand:build": "node scripts/build-brand.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

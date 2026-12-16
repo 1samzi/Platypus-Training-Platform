@@ -54,3 +54,7 @@ supabase/.branches/
 # Private source material must never be committed (keep it outside this repo).
 **/server-only-keys.json
 **/Academy_Handbook.html
+
+# Supplied "-Transparent" logo exports have background-removal speckle; public/brand is
+# built from the "-White" originals instead (pnpm brand:build). Kept locally for reference.
+design/logos/*-Transparent.png

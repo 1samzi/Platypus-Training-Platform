@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { PlatypusMark } from "@/components/logo";
+import { BrandWordmark, PlatypusMark } from "@/components/logo";
 import { Notice } from "@/components/form-status";
 import { noticeFor } from "@/lib/notices";
 import { ENTRANCES } from "./entrances";
@@ -14,8 +14,10 @@ export default async function LoginChooser({ searchParams }: PageProps<"/login">
   return (
     <div className="space-y-8">
       <header className="flex flex-col items-center gap-3 text-center">
-        <PlatypusMark className="h-24 w-auto" />
-        <h1 className="text-4xl font-black text-forest sm:text-5xl">Platypus Academy</h1>
+        <PlatypusMark className="h-20 w-auto" />
+        <h1>
+          <BrandWordmark className="h-auto w-72 sm:w-96" priority />
+        </h1>
         <p className="text-lg text-muted">Internal training by Platypus Window Wash. Choose your sign-in.</p>
       </header>
       {n && <Notice tone={n.tone}>{n.text}</Notice>}

@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { isRole, ROLE_HOME, safeNextPath } from "@/lib/roles";
 import { ENTRANCES } from "../entrances";
 import { SignInForm } from "./sign-in-form";
+import { BrandWordmark } from "@/components/logo";
 
 export async function generateMetadata({ params }: PageProps<"/login/[role]">) {
   const { role } = await params;
@@ -29,7 +30,7 @@ export default async function RoleLogin({ params, searchParams }: PageProps<"/lo
       <div className="space-y-7 p-6 sm:p-10">
         <Link href="/login" className="text-sm font-bold text-forest underline underline-offset-4">← All sign-ins</Link>
         <div>
-          <p className="text-sm font-bold tracking-[0.2em] text-muted uppercase">Platypus Academy</p>
+          <BrandWordmark variant="horizontal" className="mt-6 mb-3 block h-4 w-auto" />
           <h1 className="mt-1 text-3xl font-black text-forest">{entrance.title}</h1>
           <p className="mt-1 text-muted">{entrance.blurb}</p>
         </div>
