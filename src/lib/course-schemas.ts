@@ -15,6 +15,10 @@ export const LessonFieldsSchema = z
     practice_prompt: z.string().max(2000),
     require_practice: z.boolean(),
     required: z.boolean(),
+    require_approval: z.boolean(),
+    rubric: z
+      .array(z.object({ id: z.string().min(1).max(64), text: z.string().trim().min(1, "Checklist items can’t be empty.").max(300) }))
+      .max(20, "Up to 20 checklist items."),
   })
   .refine((v) => !v.require_practice || v.practice_prompt.trim().length > 0, {
     message: "Write the practice prompt, or make practice optional.",

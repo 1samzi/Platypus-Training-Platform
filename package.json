@@ -15,7 +15,9 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:env": "tsx scripts/write-env.ts",
-    "setup:admin": "tsx scripts/setup-admin.ts"
+    "setup:admin": "tsx scripts/setup-admin.ts",
+    "seed:demo": "tsx scripts/seed-demo.ts",
+    "import:starter": "tsx scripts/import-starter.ts"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

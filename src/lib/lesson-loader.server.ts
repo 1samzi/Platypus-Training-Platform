@@ -3,8 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import type { LessonData, PlaylistItem } from "@/components/lesson/lesson-view";
 import type { QuizQuestion, AttemptSummary } from "@/components/lesson/quiz-panel";
 import { lessonState } from "@/components/lesson-status";
+import type { EvidenceItem } from "@/components/lesson/evidence-panel";
 
-const LESSON_COLS = "id, lineage_id, title, objective, minutes, body, video_url, require_ack, practice_prompt, require_practice, required";
+const LESSON_COLS = "id, lineage_id, title, objective, minutes, body, video_url, require_ack, practice_prompt, require_practice, required, require_approval, rubric";
 
 export async function loadQuestions(lessonId: string): Promise<QuizQuestion[]> {
   const supabase = await createClient();
@@ -17,7 +18,7 @@ export async function loadLearnerLesson(requirementId: string) {
   const supabase = await createClient();
   const { data: req } = await supabase
     .from("requirements")
-    .select("id, enrollment_id, lesson_id, acknowledged_at, practice_done_at, quiz_passed_at, completed_at, enrollments!inner(course_version_id, course_versions(title, pass_mark))")
+    .select("id, enrollment_id, lesson_id, acknowledged_at, practice_done_at, quiz_passed_at, approved_at, completed_at, enrollments!inner(course_version_id, course_versions(title, pass_mark))")
     .eq("id", requirementId)
     .maybeSingle<{
       id: string;
@@ -26,10 +27,16 @@ export async function loadLearnerLesson(requirementId: string) {
       acknowledged_at: string | null;
       practice_done_at: string | null;
       quiz_passed_at: string | null;
+      approved_at: string | null;
       completed_at: string | null;
       enrollments: { course_version_id: string; course_versions: { title: string; pass_mark: number } | null };
     }>();
   if (!req) return null;
+
+  // Locked courses show what unlocks them instead of the content.
+  const { data: locks } = await supabase.rpc("learner_locks");
+  const lock = ((locks ?? []) as { enrollment_id: string; blocked_by: string[] }[]).find((l) => l.enrollment_id === req.enrollment_id);
+  if (lock) return { locked: true as const, blockedBy: lock.blocked_by, courseTitle: req.enrollments.course_versions?.title ?? "Course" };
 
   const [lesson, questions, siblings, attempts] = await Promise.all([
     supabase.from("lessons").select(LESSON_COLS).eq("id", req.lesson_id).single<LessonData>(),
@@ -49,6 +56,14 @@ export async function loadLearnerLesson(requirementId: string) {
   ]);
   if (!lesson.data) return null;
 
+  const { data: evidenceRows } = await supabase
+    .from("evidence")
+    .select("id, revision, body, status, submitted_at, reviews(comments)")
+    .eq("requirement_id", req.id)
+    .order("revision", { ascending: false })
+    .returns<(Omit<EvidenceItem, "comments"> & { reviews: { comments: string }[] })[]>();
+  const evidence: EvidenceItem[] = (evidenceRows ?? []).map(({ reviews, ...e }) => ({ ...e, comments: reviews[0]?.comments || null }));
+
   const { data: note } = await supabase.from("notes").select("body").eq("lesson_lineage_id", lesson.data.lineage_id).maybeSingle();
 
   const list = siblings.data ?? [];
@@ -62,6 +77,8 @@ export async function loadLearnerLesson(requirementId: string) {
   }));
 
   return {
+    locked: false as const,
+    evidence,
     lesson: lesson.data,
     questions,
     courseTitle: req.enrollments.course_versions?.title ?? "Course",
@@ -74,6 +91,7 @@ export async function loadLearnerLesson(requirementId: string) {
       acknowledged: !!req.acknowledged_at,
       practiceDone: !!req.practice_done_at,
       quizPassed: !!req.quiz_passed_at,
+      approved: !!req.approved_at,
       completed: !!req.completed_at,
     },
   };

@@ -33,6 +33,19 @@ Admin → People → Invite a person. The app shows the invitation link to copy 
 once, expires after 7 days, and is cancelled if you create a new one for the same email or revoke it.
 (Sending invitations by email is configured at staging; see "Not yet configured".)
 
+## Demo data (local only)
+`pnpm seed:demo` adds five fictional people, cohorts, a demo course, two demo paths, a sign-off
+waiting for review and one field-ready technician to your local organization. It refuses to run
+against anything but the local database and is safe to re-run. Demo people sign in at
+`/login/sales` or `/login/tech` with their `@demo.platypus.local` email and the password in
+`scripts/seed-demo.ts`. Never run it against staging or production.
+
+## Starter template (optional)
+`pnpm import:starter --org "Platypus Window Wash"` imports the 32 supplied modules from
+`../modules.json` and `../server-only-keys.json` as draft courses plus two draft paths. Review,
+edit and publish them in the app. Re-running skips what already exists. For a hosted database add
+`--yes`.
+
 ## Tests
 
 ```powershell

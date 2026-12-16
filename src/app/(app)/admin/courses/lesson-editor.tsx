@@ -132,6 +132,7 @@ export function LessonEditor(props: { lessonId: string; updatedAt: string; field
             ["required", "Required lesson (counts toward progress)"],
             ["require_ack", "Learner confirms they read it"],
             ["require_practice", "Learner records the practice"],
+            ["require_approval", "Admin signs off submitted evidence (practical)"],
           ] as const
         ).map(([k, label]) => (
           <label key={k} className="flex min-h-11 items-center gap-3">
@@ -141,6 +142,34 @@ export function LessonEditor(props: { lessonId: string; updatedAt: string; field
         ))}
         <p className="text-sm text-muted">If the lesson has quiz questions, passing the quiz is also required.</p>
       </fieldset>
+
+      {fields.require_approval && (
+        <fieldset className="space-y-2 rounded-2xl border border-line bg-white p-4">
+          <legend className="px-1 font-bold text-forest">Sign-off checklist</legend>
+          <p className="text-sm text-muted">The reviewer must tick every item to approve. Leave empty for a simple approve.</p>
+          {fields.rubric.map((item, i) => (
+            <div key={item.id} className="flex items-center gap-2">
+              <label htmlFor={`rubric-${i}`} className="sr-only">Checklist item {i + 1}</label>
+              <input
+                id={`rubric-${i}`}
+                value={item.text}
+                maxLength={300}
+                onChange={(e) => setField("rubric", latest.current.fields.rubric.map((x) => (x.id === item.id ? { ...x, text: e.target.value } : x)))}
+                className="field-input"
+                placeholder={`Checklist item ${i + 1}`}
+              />
+              <button type="button" className="btn-secondary btn-sm shrink-0" aria-label={`Remove checklist item ${i + 1}`} onClick={() => setField("rubric", latest.current.fields.rubric.filter((x) => x.id !== item.id))}>
+                ✕
+              </button>
+            </div>
+          ))}
+          {fields.rubric.length < 20 && (
+            <button type="button" className="text-sm font-bold text-forest underline underline-offset-4" onClick={() => setField("rubric", [...latest.current.fields.rubric, { id: newId(), text: "" }])}>
+              Add checklist item
+            </button>
+          )}
+        </fieldset>
+      )}
 
       <section aria-labelledby="quiz-heading" className="space-y-4">
         <div className="flex items-center justify-between">

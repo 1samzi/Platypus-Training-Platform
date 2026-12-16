@@ -43,7 +43,20 @@ member on the server, and Postgres row level security enforces the same rules in
   their own record forward.
 - Published course versions, their lessons, questions and keys are read-only (enforced by triggers).
 
+## Paths, reviews and clearance
+- Prerequisite locks are checked inside every learner progress, quiz and evidence function, not
+  only in the page.
+- Learners cannot write evidence status, reviews, approvals or clearances; only the review and
+  revoke functions can, and only for an admin with MFA. Reviewers cannot review their own work.
+- Reviews are immutable. Clearance is issued by the database, once per path assignment.
+- The CSV export is an admin-only route that uses the same row-level security as the dashboard.
+- The starter import function can be called only with the secret key (no browser role has access).
+
 ## Tested by
+- `tests/integration/paths.test.ts`: locks, cycles, audience assignment, shared-course reuse,
+  cross-role isolation, evidence and review rules, exactly-one clearance, revocation.
+- `tests/integration/starter-import.test.ts`: all-or-nothing validation, no duplicates on re-run.
+- `tests/e2e/paths.spec.ts`: the Milestone 3 acceptance flow and admin-only routes.
 - `tests/integration/courses.test.ts`: answer keys unreadable by learners, unassigned content hidden,
   forged scores and completions refused, duplicate submissions, pass/fail at 80%, immutability of
   attempts and published versions, version pinning, private notes.

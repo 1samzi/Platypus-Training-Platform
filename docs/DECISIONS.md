@@ -23,6 +23,13 @@ and `engineering.md`.
 | D-016 | 2026-12-15 | Lesson reading text is plain text with light formatting (blank line = paragraph, "## " heading, "- " bullets), shown as text and never as HTML. Video must be a YouTube or Vimeo https link, embedded through a privacy-friendly player with an "open in a new tab" fallback. Video watching is not tracked; completion uses the reading acknowledgement, practice and quiz. | Safe against injected markup with no sanitizer; keeps authoring simple on a phone. A richer editor can come later. |
 | D-017 | 2026-12-15 | A lesson is complete when every rule the admin turned on is met: read acknowledgement, recorded practice, and (if it has questions) a quiz pass at the course pass mark. Progress = completed required lessons ÷ assigned required lessons, rounded down; 100% only when all are done. | Spec completion and progress rules; rules are per lesson per RC-1. |
 | D-018 | 2026-12-15 | Learner notes are private to the learner; admins cannot read them. | Engineering: "Keep learner notes private." |
+| D-019 | 2026-12-15 | Paths are ordered lists of courses. Assigning a path creates one course enrollment per course, reusing any the person already has, so shared courses (the "Everyone" ones) are assigned and completed once. Assignment targets people, a role and/or a cohort. | Spec: "Assign E01–E03 once"; assign by person, role or cohort; avoid duplicates. |
+| D-020 | 2026-12-15 | Prerequisites are set per course in a path. A new course defaults to requiring the one before it (sequential unlocking); admins can untick or add any others (parallel). Loops are rejected. Locks are enforced in the database, and every lock tells the learner which course unlocks it. Lessons inside an unlocked course are not locked. | Spec launch default is sequential with admin-set parallel prerequisites; "Explain every lock". |
+| D-021 | 2026-12-15 | Practical sign-off is a lesson setting with an optional checklist (rubric). Evidence is text for now. It can be submitted only after the reading, practice and quiz, one pending revision at a time. Approval needs every checklist item; a revision request needs a comment. One decision per revision; decisions cannot be changed. File uploads for evidence and lesson materials are deferred until private storage with file checks is set up. | Spec review rules. Uploads need malware scanning and signed reads, which are a separate piece of work. |
+| D-022 | 2026-12-15 | "Field ready" (clearance) is per path: completing every required course in a path marked "clears for field work" issues exactly one clearance. Optional courses never block it. Revoking needs a reason and keeps the history. This replaces marking a specific final practical (RC-1): the final practical is simply a required course with a sign-off. | Same outcome as the spec's S15/T14 rule, with less to configure. |
+| D-023 | 2026-12-15 | Dashboard counts: active learners, distinct overdue learners, open (pending) evidence revisions, and field-ready learners. The table and CSV come from one calculation; CSV cells that start with = + - @ are prefixed so spreadsheets do not run them. | Spec dashboard and export rules. |
+| D-024 | 2026-12-15 | The 32-module starter template is imported only by a server-side script (`pnpm import:starter`) as draft courses and draft "Sales onboarding" / "Technician onboarding" paths, in one transaction. Existing codes are skipped, so re-running changes nothing. Technician modules are labelled as needing company procedures before publishing. | Spec import contract, under RC-1. |
+| D-025 | 2026-12-15 | Moving people already assigned to a newer path or course version ("explicit migration") is not built yet. They stay on their version. | Deferred; needs an agreed preview screen. Listed in open items. |
 
 ## Requirement changes
 
@@ -56,3 +63,11 @@ Effect on milestones:
 4. Supabase plan: authenticator-app (TOTP) MFA is included on all plans, including Free. Only
    phone/SMS MFA is a paid add-on. Plan choice can be settled at staging (Free is enough to start;
    Pro adds daily backups and no project pausing, which matter for production).
+
+## Not yet built (tracked)
+
+- File uploads (evidence photos/PDFs, lesson materials) with private storage, type checks and
+  malware scanning before access. Evidence is text until then (D-021).
+- Moving already-assigned people to a newer course or path version (D-025).
+- In-app reminders (assignment, day before due, overdue, review decision) arrive with Milestone 4.
+- Courses page tabs (drafts / published / archived) and "duplicate course".

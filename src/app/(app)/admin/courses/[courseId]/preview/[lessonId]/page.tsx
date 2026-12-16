@@ -25,7 +25,8 @@ export default async function PreviewLesson({ params }: PageProps<"/admin/course
       courseTitle={data.courseTitle}
       playlist={data.playlist}
       nextHref={data.nextHref}
-      initial={{ acknowledged: false, practiceDone: false, quizPassed: false, completed: false }}
+      initial={{ acknowledged: false, practiceDone: false, quizPassed: false, approved: false, completed: false }}
+      evidence={[]}
       attempts={[]}
       note=""
     />

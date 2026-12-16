@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ROLE_LABEL, isRole } from "@/lib/roles";
@@ -141,7 +142,10 @@ export default async function PeoplePage() {
                 <li key={m.id} className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between" data-testid={`member-${m.email}`}>
                   <div className="min-w-0">
                     <p className="font-bold">
-                      {m.display_name} {isMe && <span className="text-sm font-normal text-muted">(you)</span>}
+                      {m.role === "admin" ? m.display_name : (
+                        <Link href={`/admin/people/${m.id}`} className="text-forest underline-offset-4 hover:underline">{m.display_name}</Link>
+                      )}{" "}
+                      {isMe && <span className="text-sm font-normal text-muted">(you)</span>}
                     </p>
                     <p className="text-sm break-all text-muted">{m.email}</p>
                     <p className="mt-1 flex flex-wrap gap-2 text-sm">

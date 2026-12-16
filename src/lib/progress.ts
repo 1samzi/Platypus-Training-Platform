@@ -8,6 +8,8 @@ export type ReqLite = {
 
 export type EnrollmentLite = {
   id: string;
+  /** False when only optional path items include this course. */
+  required?: boolean;
   assigned_at: string;
   due_at: string | null;
   completed_at: string | null;
@@ -16,7 +18,7 @@ export type EnrollmentLite = {
 
 /** Distinct completed required lessons ÷ assigned required lessons, floored (engineering.md). */
 export function progressOf(enrollments: EnrollmentLite[]) {
-  const required = enrollments.flatMap((e) => e.requirements.filter((r) => r.required));
+  const required = enrollments.filter((e) => e.required !== false).flatMap((e) => e.requirements.filter((r) => r.required));
   const total = required.length;
   const completed = required.filter((r) => r.completed_at).length;
   const percent = total === 0 ? null : completed === total ? 100 : Math.floor((completed / total) * 100);
@@ -24,8 +26,8 @@ export function progressOf(enrollments: EnrollmentLite[]) {
 }
 
 /** Ordered list of unfinished lessons across assignments (earliest due first, then assignment order). */
-export function upcoming(enrollments: EnrollmentLite[]) {
-  const sorted = [...enrollments].sort((a, b) => {
+export function upcoming(enrollments: EnrollmentLite[], locked: ReadonlySet<string> = new Set()) {
+  const sorted = enrollments.filter((e) => !locked.has(e.id)).sort((a, b) => {
     const da = a.due_at ? Date.parse(a.due_at) : Infinity;
     const db = b.due_at ? Date.parse(b.due_at) : Infinity;
     return da - db || Date.parse(a.assigned_at) - Date.parse(b.assigned_at);
@@ -36,8 +38,8 @@ export function upcoming(enrollments: EnrollmentLite[]) {
 }
 
 /** Where "Resume" goes: the most recently opened unfinished lesson, else the next unfinished one. */
-export function resumeTarget(enrollments: EnrollmentLite[]) {
-  const open = upcoming(enrollments);
+export function resumeTarget(enrollments: EnrollmentLite[], locked: ReadonlySet<string> = new Set()) {
+  const open = upcoming(enrollments, locked);
   const opened = open.filter((x) => x.req.last_opened_at).sort((a, b) => Date.parse(b.req.last_opened_at!) - Date.parse(a.req.last_opened_at!));
   const target = opened[0] ?? open[0] ?? null;
   return target ? { requirementId: target.req.id, started: opened.length > 0 } : null;

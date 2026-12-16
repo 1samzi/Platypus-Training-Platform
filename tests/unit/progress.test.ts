@@ -28,6 +28,20 @@ describe("progressOf", () => {
   });
 });
 
+describe("optional courses and locks", () => {
+  it("optional path courses do not count toward progress", () => {
+    const req = enrollment([{ completed_at: "x" }, {}]);
+    const opt = { ...enrollment([{}, {}, {}]), id: "opt", required: false };
+    expect(progressOf([req, opt])).toEqual({ completed: 1, total: 2, percent: 50 });
+  });
+  it("resume skips locked courses", () => {
+    const a = { ...enrollment([{}]), id: "a", assigned_at: "2027-01-01T00:00:00Z" };
+    const b = { ...enrollment([{}]), id: "b", assigned_at: "2027-01-02T00:00:00Z" };
+    b.requirements[0]!.id = "rb";
+    expect(resumeTarget([a, b], new Set(["a"]))).toEqual({ requirementId: "rb", started: false });
+  });
+});
+
 describe("resumeTarget", () => {
   it("starts at the first unfinished lesson for a new learner", () => {
     expect(resumeTarget([enrollment([{ completed_at: "x" }, {}, {}])])).toEqual({ requirementId: "r1", started: false });

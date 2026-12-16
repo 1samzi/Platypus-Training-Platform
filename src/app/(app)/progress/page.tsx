@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireLearner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { getMyEnrollments } from "@/lib/learning.server";
+import { getMyClearances, getMyEnrollments, getMyEvidence, getMyPaths } from "@/lib/learning.server";
 import { isOverdue, progressOf } from "@/lib/progress";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { EmptyState, PageHeader, ProgressBar } from "@/components/ui";
@@ -20,6 +20,12 @@ export default async function Progress() {
     .order("submitted_at", { ascending: false })
     .limit(20);
 
+  const [paths, clearances, evidence] = await Promise.all([getMyPaths(member.id), getMyClearances(member.id), getMyEvidence(member.id)]);
+  const byId = new Map(enrollments.map((e) => [e.id, e]));
+  const clearing = paths.filter((p) => p.path_versions?.grants_clearance);
+  const feedback = enrollments.flatMap((e) =>
+    e.requirements.filter((r) => evidence.get(r.id)?.comments).map((r) => ({ r, ev: evidence.get(r.id)! })),
+  );
   const overall = progressOf(enrollments);
   const titles = new Map(enrollments.flatMap((e) => e.requirements.map((r) => [r.id, r.lessons?.title ?? "Lesson"] as const)));
   const remaining = enrollments.flatMap((e) =>
@@ -47,6 +53,49 @@ export default async function Progress() {
             <ProgressBar value={overall.percent ?? 0} label="Overall progress" />
             <p className="text-muted">{overall.completed} of {overall.total} required lessons. Optional lessons do not count.</p>
           </section>
+
+          {clearing.length > 0 && (
+            <section className="card space-y-3 lg:col-span-2" aria-labelledby="clearance">
+              <h2 id="clearance" className="text-xl font-black text-forest">Field clearance</h2>
+              <ul className="space-y-3">
+                {clearing.map((p) => {
+                  const active = clearances.find((c) => c.path_enrollment_id === p.id && !c.revoked_at);
+                  const left = p.path_enrollment_items
+                    .filter((i) => i.path_items?.required)
+                    .flatMap((i) => byId.get(i.enrollment_id)?.requirements.filter((r) => r.required && !r.completed_at) ?? []);
+                  return (
+                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold">{p.path_versions?.title}</span>
+                      {active ? (
+                        <span className="badge bg-mint-soft text-mint-ink">Field ready since {formatDate(active.granted_at)}</span>
+                      ) : (
+                        <span className="badge bg-slate-soft text-slate-ink">
+                          {left.length} required lesson{left.length === 1 ? "" : "s"} left{left.some((r) => r.lessons?.require_approval) ? ", including a sign-off" : ""}
+                        </span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+
+          {feedback.length > 0 && (
+            <section className="card space-y-3 lg:col-span-2" aria-labelledby="feedback">
+              <h2 id="feedback" className="text-xl font-black text-forest">Feedback from your reviewer</h2>
+              <ul className="divide-y divide-line">
+                {feedback.map(({ r, ev }) => (
+                  <li key={r.id} className="py-3">
+                    <Link href={`/lesson/${r.id}`} className="font-bold text-forest underline-offset-4 hover:underline">{r.lessons?.title}</Link>
+                    <span className={`badge ml-2 ${ev.status === "approved" ? "bg-mint-soft text-mint-ink" : ev.status === "pending" ? "bg-slate-soft text-slate-ink" : "bg-terracotta-soft text-terracotta-ink"}`}>
+                      {ev.status === "approved" ? "Approved" : ev.status === "pending" ? "Resubmitted" : "Revision requested"}
+                    </span>
+                    <p className="mt-1">{ev.comments}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="card space-y-3" aria-labelledby="remaining">
             <h2 id="remaining" className="text-xl font-black text-forest">Still to do</h2>

@@ -21,6 +21,7 @@ type Version = { id: string; number: number; status: "draft" | "published" | "re
 type LessonRow = {
   id: string; title: string; position: number; minutes: number; objective: string; body: string; video_url: string | null;
   require_ack: boolean; practice_prompt: string; require_practice: boolean; required: boolean; updated_at: string;
+  require_approval: boolean; rubric: { id: string; text: string }[];
   questions: { id: string; prompt: string; options: { id: string; text: string }[]; points: number; position: number }[];
 };
 
@@ -96,7 +97,7 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
   const supabase = await createClient();
   const { data: lessons } = await supabase
     .from("lessons")
-    .select("id, title, position, minutes, objective, body, video_url, require_ack, practice_prompt, require_practice, required, updated_at, questions(id, prompt, options, points, position)")
+    .select("id, title, position, minutes, objective, body, video_url, require_ack, practice_prompt, require_practice, required, require_approval, rubric, updated_at, questions(id, prompt, options, points, position)")
     .eq("course_version_id", working.id)
     .order("position")
     .order("id")
@@ -137,7 +138,7 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
                   <Link href={`/admin/courses/${courseId}?lesson=${l.id}`} aria-current={current?.id === l.id ? "true" : undefined} className="min-h-11 min-w-0 flex-1 py-2">
                     <span className="block truncate font-bold">{i + 1}. {l.title}</span>
                     <span className="text-xs text-muted">
-                      {l.minutes} min · {l.questions.length} question{l.questions.length === 1 ? "" : "s"}{l.required ? "" : " · optional"}
+                      {l.minutes} min · {l.questions.length} question{l.questions.length === 1 ? "" : "s"}{l.required ? "" : " · optional"}{l.require_approval ? " · sign-off" : ""}
                     </span>
                   </Link>
                   {editable && (
@@ -224,6 +225,8 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
                   practice_prompt: current.practice_prompt,
                   require_practice: current.require_practice,
                   required: current.required,
+                  require_approval: current.require_approval,
+                  rubric: current.rubric,
                 }}
                 questions={editorQuestions}
               />

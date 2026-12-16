@@ -11,6 +11,9 @@ const MESSAGES: Record<string, string> = {
   invite_mismatch: "This invitation does not match the account.",
   self_change: "You cannot change your own role or access. Ask another admin.",
   last_admin: "The academy must keep at least one active admin.",
+  locked: "Finish the earlier courses first. This one is still locked.",
+  version_frozen: "This version is published and locked. Start a new draft to change it.",
+  stale: "This changed somewhere else. Refresh and try again.",
 };
 
 export function friendlyDbError(error: DbError, fallback = "Something went wrong. Please try again."): string {

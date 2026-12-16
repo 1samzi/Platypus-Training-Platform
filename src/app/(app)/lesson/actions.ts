@@ -94,3 +94,25 @@ export async function saveNote(lineageId: string, body: string): Promise<{ ok: b
     );
   return error ? { ok: false, message: "Could not save your note. It will retry when you keep typing." } : { ok: true };
 }
+
+export type EvidenceResult = { ok: true; evidenceId: string; revision: number } | { ok: false; message: string };
+
+export async function submitEvidence(requirementId: string, body: string, requestKey: string): Promise<EvidenceResult> {
+  if (!Id.safeParse(requirementId).success || !Id.safeParse(requestKey).success) return { ok: false, message: "Could not submit." };
+  const text = z.string().trim().min(1, "Describe what you did.").max(10000).safeParse(body);
+  if (!text.success) return { ok: false, message: text.error.issues[0]!.message };
+  if (!(await learner())) return { ok: false, message: "You do not have permission to do that." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("submit_evidence", { p_requirement_id: requirementId, p_body: text.data, p_request_key: requestKey });
+  if (error || !data) {
+    const map: Record<string, string> = {
+      evidence_early: "Finish the reading, practice and quiz first.",
+      review_pending: "Your last submission is still waiting for review.",
+      already_approved: "This practical is already approved.",
+      locked: "Finish the earlier courses first.",
+    };
+    return { ok: false, message: (error?.hint && map[error.hint]) || friendlyDbError(error, "Could not submit. Check your connection and try again.") };
+  }
+  revalidatePath(`/lesson/${requirementId}`);
+  return { ok: true, evidenceId: data.evidence_id, revision: data.revision };
+}

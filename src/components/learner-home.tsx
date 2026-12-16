@@ -1,12 +1,18 @@
 import Link from "next/link";
 import type { Member } from "@/lib/auth";
-import { getMyEnrollments, lessonTitles } from "@/lib/learning.server";
+import { getMyClearances, getMyEnrollments, getMyEvidence, getMyLocks, lessonTitles } from "@/lib/learning.server";
 import { nextDue, progressOf, resumeTarget, upcoming } from "@/lib/progress";
 import { formatDate } from "@/lib/dates";
 import { EmptyState, ProgressBar } from "@/components/ui";
 
 export async function LearnerProgressCard({ member }: { member: Member }) {
-  const { data: enrollments, error } = await getMyEnrollments(member.id);
+  const [{ data: enrollments, error }, locks, evidence, clearances] = await Promise.all([
+    getMyEnrollments(member.id),
+    getMyLocks(),
+    getMyEvidence(member.id),
+    getMyClearances(member.id),
+  ]);
+  const locked = new Set(locks.keys());
   if (error) {
     return (
       <p role="alert" className="rounded-xl bg-terracotta-soft p-4 font-semibold text-terracotta-ink">
@@ -26,10 +32,14 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
       </section>
     );
   }
-  const resume = resumeTarget(enrollments);
+  const resume = resumeTarget(enrollments, locked);
   const due = nextDue(enrollments);
   const titles = lessonTitles(enrollments);
-  const next = upcoming(enrollments).slice(0, 3);
+  const next = upcoming(enrollments, locked).slice(0, 3);
+  const signOffs = enrollments.flatMap((e) =>
+    e.requirements.filter((r) => r.lessons?.require_approval).map((r) => ({ r, course: e.course_versions?.title ?? "", ev: evidence.get(r.id) })),
+  );
+  const cleared = clearances.some((c) => !c.revoked_at);
   const resumeInfo = resume ? titles.get(resume.requirementId) : null;
 
   return (
@@ -39,6 +49,7 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
           <h2 id="progress-heading" className="text-2xl font-black text-forest">
             {progress.percent === null ? "No required lessons" : `${progress.percent}% complete`}
           </h2>
+          {cleared && <span className="badge bg-mint-soft text-mint-ink">Field ready</span>}
           <p className="text-muted">
             {progress.completed} of {progress.total} required lessons
             {due && <> · next due <strong className="text-ink">{formatDate(due)}</strong></>}
@@ -75,6 +86,34 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
                       <span className="text-sm text-muted">{info.course}</span>
                     </span>
                     <span className="shrink-0 text-sm text-muted">{info.minutes} min</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      {signOffs.length > 0 && (
+        <section aria-labelledby="signoffs-heading" className="card">
+          <h2 id="signoffs-heading" className="mb-2 text-2xl font-black text-forest">Sign-offs</h2>
+          <ul className="divide-y divide-line">
+            {signOffs.map(({ r, course, ev }) => {
+              const label = r.approved_at
+                ? { text: "Approved", cls: "bg-mint-soft text-mint-ink" }
+                : ev?.status === "pending"
+                  ? { text: "Submitted · waiting for review", cls: "bg-slate-soft text-slate-ink" }
+                  : ev?.status === "changes_requested"
+                    ? { text: "Revision requested", cls: "bg-terracotta-soft text-terracotta-ink" }
+                    : { text: "Not submitted", cls: "bg-line text-muted" };
+              return (
+                <li key={r.id}>
+                  <Link href={`/lesson/${r.id}`} className="flex min-h-14 flex-wrap items-center justify-between gap-2 py-3">
+                    <span>
+                      <span className="block font-bold">{r.lessons?.title}</span>
+                      <span className="text-sm text-muted">{course}</span>
+                    </span>
+                    <span className={`badge ${label.cls}`}>{label.text}</span>
                   </Link>
                 </li>
               );

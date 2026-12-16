@@ -157,3 +157,20 @@ export async function createCohort(_prev: PeopleState, formData: FormData): Prom
   });
 }
 
+
+export async function revokeClearance(clearanceId: string, membershipId: string, _prev: PeopleState, formData: FormData): Promise<PeopleState> {
+  try {
+    await assertAdmin();
+  } catch (e) {
+    if (e instanceof AuthorizationError) return { ok: false, message: "You do not have permission to do that." };
+    throw e;
+  }
+  const reason = String(formData.get("reason") ?? "").trim();
+  if (!reason) return { ok: false, message: "Give a reason." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("revoke_clearance", { p_clearance_id: clearanceId, p_reason: reason.slice(0, 1000) });
+  if (error) return { ok: false, message: friendlyDbError(error) };
+  revalidatePath(`/admin/people/${membershipId}`);
+  revalidatePath("/admin");
+  return { ok: true, message: "Clearance revoked." };
+}

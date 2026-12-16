@@ -5,6 +5,7 @@ import { RichText } from "./rich-text";
 import { VideoEmbed } from "./video-embed";
 import { QuizPanel, type QuizQuestion, type AttemptSummary } from "./quiz-panel";
 import { NotesPanel } from "./notes-panel";
+import { EvidencePanel, type EvidenceItem } from "./evidence-panel";
 import { StatusDot, type LessonState } from "@/components/lesson-status";
 import { markProgress, openLesson } from "@/app/(app)/lesson/actions";
 
@@ -20,6 +21,8 @@ export type LessonData = {
   practice_prompt: string;
   require_practice: boolean;
   required: boolean;
+  require_approval: boolean;
+  rubric: { id: string; text: string }[];
 };
 
 export type PlaylistItem = { href: string | null; title: string; minutes: number; state: LessonState; current: boolean };
@@ -42,14 +45,16 @@ export function LessonView(props: {
   passMark: number;
   playlist: PlaylistItem[];
   nextHref: string | null;
-  initial: { acknowledged: boolean; practiceDone: boolean; quizPassed: boolean; completed: boolean };
+  initial: { acknowledged: boolean; practiceDone: boolean; quizPassed: boolean; approved: boolean; completed: boolean };
   attempts: AttemptSummary[];
+  evidence: EvidenceItem[];
   note: string;
 }) {
   const { mode, requirementId, lesson, questions } = props;
   const preview = mode === "preview";
   const [tab, setTab] = useState<Tab>("overview");
   const [state, setState] = useState(props.initial);
+  const [evidenceStatus, setEvidenceStatus] = useState(props.evidence[0]?.status);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const tabRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ overview: null, materials: null, practice: null, quiz: null });
@@ -88,17 +93,19 @@ export function LessonView(props: {
   }
 
   // The single next action (spec: "then one next action").
-  type NextAction = "next" | "back" | "ack" | "practice" | "quiz" | null;
+  type NextAction = "next" | "back" | "ack" | "practice" | "quiz" | "signoff" | "waiting" | null;
   let action: NextAction = null;
   if (state.completed) action = props.nextHref ? "next" : "back";
   else if (lesson.require_ack && !state.acknowledged) action = "ack";
   else if (lesson.require_practice && !state.practiceDone) action = "practice";
   else if (hasQuiz && !state.quizPassed) action = "quiz";
+  else if (lesson.require_approval && !state.approved) action = evidenceStatus === "pending" ? "waiting" : "signoff";
 
   const steps = [
     lesson.require_ack && { label: "Read the lesson", done: state.acknowledged },
     lesson.require_practice && { label: "Complete the practice", done: state.practiceDone },
     hasQuiz && { label: `Pass the quiz (${props.passMark}%)`, done: state.quizPassed },
+    lesson.require_approval && { label: "Get sign-off from your admin", done: state.approved },
   ].filter(Boolean) as { label: string; done: boolean }[];
 
   return (
@@ -193,24 +200,41 @@ export function LessonView(props: {
                 </div>
               )}
               {tab === "practice" && (
-                hasPractice ? (
-                  <div className="space-y-4">
-                    <RichText text={lesson.practice_prompt} />
-                    {lesson.require_practice ? (
-                      state.practiceDone ? (
-                        <p className="font-bold text-mint-ink">Practice recorded.</p>
+                <div className="space-y-4">
+                  {hasPractice ? (
+                    <>
+                      <RichText text={lesson.practice_prompt} />
+                      {lesson.require_practice ? (
+                        state.practiceDone ? (
+                          <p className="font-bold text-mint-ink">Practice recorded.</p>
+                        ) : (
+                          <button type="button" className="btn-primary" disabled={busy || preview} onClick={() => record({ practiceDone: true })}>
+                            I completed this practice
+                          </button>
+                        )
                       ) : (
-                        <button type="button" className="btn-primary" disabled={busy || preview} onClick={() => record({ practiceDone: true })}>
-                          I completed this practice
-                        </button>
-                      )
-                    ) : (
-                      <p className="text-sm text-muted">Optional practice. Nothing to record.</p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="text-muted">No practice for this lesson.</p>
-                )
+                        !lesson.require_approval && <p className="text-sm text-muted">Optional practice. Nothing to record.</p>
+                      )}
+                    </>
+                  ) : (
+                    !lesson.require_approval && <p className="text-muted">No practice for this lesson.</p>
+                  )}
+                  {lesson.require_approval && (
+                    <EvidencePanel
+                      preview={preview}
+                      requirementId={requirementId}
+                      rubric={lesson.rubric}
+                      approved={state.approved}
+                      history={props.evidence}
+                      onSubmitted={() => setEvidenceStatus("pending")}
+                      ready={
+                        (!lesson.require_ack || state.acknowledged) &&
+                        (!lesson.require_practice || state.practiceDone) &&
+                        (!hasQuiz || state.quizPassed)
+                      }
+                    />
+                  )}
+                </div>
               )}
               {tab === "quiz" && (
                 hasQuiz ? (
@@ -243,6 +267,8 @@ export function LessonView(props: {
             )}
             {action === "practice" && <button type="button" className="btn-primary" onClick={() => selectTab("practice")}>Go to practice</button>}
             {action === "quiz" && <button type="button" className="btn-primary" onClick={() => selectTab("quiz")}>Take the quiz</button>}
+            {action === "signoff" && <button type="button" className="btn-primary" onClick={() => selectTab("practice")}>Go to sign-off</button>}
+            {action === "waiting" && <span className="badge bg-slate-soft text-slate-ink">Submitted · waiting for review</span>}
           </div>
           {error && (
             <p role="alert" className="rounded-xl bg-terracotta-soft px-4 py-3 font-semibold text-terracotta-ink">{error}</p>
