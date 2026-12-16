@@ -51,7 +51,7 @@ export default async function PathBuilder({ params, searchParams }: PageProps<"/
       <PageHeader title={working.title}>
         <p className="flex flex-wrap gap-2 text-sm">
           {published ? <span className="badge bg-mint-soft text-mint-ink">Published v{published.number}</span> : <span className="badge bg-slate-soft text-slate-ink">Not published</span>}
-          {draft && <span className="badge bg-marigold-soft text-forest">Editing draft v{draft.number}</span>}
+          {draft && <span className="badge bg-pink-soft text-forest">Editing draft v{draft.number}</span>}
           {archived && <span className="badge bg-line text-muted">Archived</span>}
           {working.grants_clearance && <span className="text-muted">Clears for field work</span>}
         </p>

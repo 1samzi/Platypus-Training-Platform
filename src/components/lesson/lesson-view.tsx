@@ -155,7 +155,7 @@ export function LessonView(props: {
                   tabIndex={tab === t.id ? 0 : -1}
                   onClick={() => setTab(t.id)}
                   onKeyDown={(e) => onTabKey(e, i)}
-                  className={`min-h-12 shrink-0 px-5 font-bold ${tab === t.id ? "border-b-4 border-marigold text-forest" : "text-muted"}`}
+                  className={`min-h-12 shrink-0 px-5 font-bold ${tab === t.id ? "border-b-4 border-pink text-forest" : "text-muted"}`}
                 >
                   {t.label}
                 </button>
@@ -295,7 +295,7 @@ export function LessonView(props: {
                   <span className="text-sm text-muted">{p.minutes}m</span>
                 </>
               );
-              const cls = `flex min-h-12 items-center gap-3 rounded-xl px-2 ${p.current ? "bg-marigold-soft" : "hover:bg-ivory"}`;
+              const cls = `flex min-h-12 items-center gap-3 rounded-xl px-2 ${p.current ? "bg-pink-soft" : "hover:bg-ivory"}`;
               return (
                 <li key={i}>
                   {p.href ? (

@@ -1,14 +1,17 @@
 @import "tailwindcss";
 
-/* Platypus Academy design tokens (DECISIONS.md D-001: marigold replaces pink for actions). */
+/* Platypus Academy design tokens (DECISIONS.md D-001, D-027: pink from the logo for actions). */
 @theme {
   --color-forest: #093d32;
   --color-forest-700: #0f4c3f;
   --color-forest-600: #1a5c4d;
   --color-ivory: #fcf8f2;
-  --color-marigold: #f2b544;
-  --color-marigold-hover: #e0a02f;
-  --color-marigold-soft: #fbe3b0;
+  /* Action pink: a deeper shade of the logo pink (#e84f7e) so white text passes AA (4.8:1). */
+  --color-pink: #cf3468;
+  --color-pink-hover: #b9285a;
+  --color-pink-soft: #fbd3df;
+  /* Pink for text and marks on the forest navigation (5.5:1 on forest). */
+  --color-pink-light: #f48fb1;
   --color-mint: #74c98a;
   --color-mint-soft: #e3f4e8;
   --color-mint-ink: #1e6b3a;
@@ -40,14 +43,14 @@ h1, h2, h3, .font-display {
   letter-spacing: -0.01em;
 }
 
-/* Visible keyboard focus everywhere (forest on light, marigold on the green rail). */
+/* Visible keyboard focus everywhere (forest on light, light pink on the green rail). */
 :focus-visible {
   outline: 3px solid var(--color-forest);
   outline-offset: 2px;
   border-radius: 6px;
 }
 .on-forest :focus-visible {
-  outline-color: var(--color-marigold);
+  outline-color: var(--color-pink-light);
 }
 
 @utility btn {
@@ -55,7 +58,7 @@ h1, h2, h3, .font-display {
 }
 
 @utility btn-primary {
-  @apply btn bg-marigold text-forest hover:bg-marigold-hover;
+  @apply btn bg-pink text-white hover:bg-pink-hover;
 }
 
 @utility btn-secondary {

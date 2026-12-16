@@ -53,7 +53,7 @@ export default async function Paths() {
                     ) : (
                       <span className="badge bg-slate-soft text-slate-ink">Not published</span>
                     )}
-                    {draft && published && <span className="badge bg-marigold-soft text-forest">Draft v{draft.number}</span>}
+                    {draft && published && <span className="badge bg-pink-soft text-forest">Draft v{draft.number}</span>}
                     <span className="text-muted">{current?.path_items.length ?? 0} courses{current?.grants_clearance ? " · clears for field work" : ""}</span>
                   </span>
                 </span>

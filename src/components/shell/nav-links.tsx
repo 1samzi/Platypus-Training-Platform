@@ -22,7 +22,7 @@ export function RailLinks({ items }: { items: NavItem[] }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-12 items-center gap-3 rounded-xl px-4 font-bold transition-colors ${
-                active ? "bg-marigold text-forest" : "text-white/90 hover:bg-forest-700 hover:text-white"
+                active ? "bg-pink text-white" : "text-white/90 hover:bg-forest-700 hover:text-white"
               }`}
             >
               <Icon name={item.icon} />
@@ -47,7 +47,7 @@ export function BottomLinks({ items }: { items: NavItem[] }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold ${
-                active ? "text-marigold" : "text-white/85"
+                active ? "text-pink-light" : "text-white/85"
               }`}
             >
               <span className={`rounded-full px-3 py-1 ${active ? "bg-forest-600" : ""}`}>

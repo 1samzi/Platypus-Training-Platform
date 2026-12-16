@@ -24,7 +24,7 @@ export function StatusDot({ state }: { state: LessonState }) {
     <span
       role="img"
       aria-label={LABEL[state]}
-      className={`h-7 w-7 shrink-0 rounded-full border-[3px] ${state === "in-progress" ? "border-marigold" : "border-line"}`}
+      className={`h-7 w-7 shrink-0 rounded-full border-[3px] ${state === "in-progress" ? "border-pink" : "border-line"}`}
     />
   );
 }

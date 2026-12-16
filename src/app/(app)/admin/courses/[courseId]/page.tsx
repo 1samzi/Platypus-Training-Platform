@@ -60,7 +60,7 @@ export default async function CourseBuilder({ params, searchParams }: PageProps<
       <PageHeader title={working.title}>
         <p className="flex flex-wrap gap-2 text-sm">
           {published ? <span className="badge bg-mint-soft text-mint-ink">Published v{published.number}</span> : <span className="badge bg-slate-soft text-slate-ink">Not published</span>}
-          {draft && <span className="badge bg-marigold-soft text-forest">Editing draft v{draft.number}</span>}
+          {draft && <span className="badge bg-pink-soft text-forest">Editing draft v{draft.number}</span>}
           {course.archived_at && <span className="badge bg-line text-muted">Archived</span>}
           <span className="text-muted">Pass mark {working.pass_mark}%</span>
         </p>
@@ -133,7 +133,7 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
           {list.length === 0 && <p className="text-muted">No lessons yet.</p>}
           <ol className="space-y-1">
             {list.map((l, i) => (
-              <li key={l.id} className={`rounded-xl ${current?.id === l.id ? "bg-marigold-soft" : ""}`}>
+              <li key={l.id} className={`rounded-xl ${current?.id === l.id ? "bg-pink-soft" : ""}`}>
                 <div className="flex items-center gap-1 px-2 py-1">
                   <Link href={`/admin/courses/${courseId}?lesson=${l.id}`} aria-current={current?.id === l.id ? "true" : undefined} className="min-h-11 min-w-0 flex-1 py-2">
                     <span className="block truncate font-bold">{i + 1}. {l.title}</span>

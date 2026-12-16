@@ -18,7 +18,7 @@ export function AppShell({ member, children }: { member: Member; children: React
   const nav = navFor(member.role);
   return (
     <div className="min-h-dvh lg:pl-72">
-      <a href="#main" className="sr-only z-50 rounded-lg bg-marigold px-4 py-2 font-bold text-forest focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-pink px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
 
@@ -28,7 +28,7 @@ export function AppShell({ member, children }: { member: Member; children: React
           <Lockup />
         </Link>
         {member.role === "admin" && (
-          <p className="-mt-3 mb-6 px-2 text-xs font-bold tracking-[0.2em] text-marigold uppercase">Admin</p>
+          <p className="-mt-3 mb-6 px-2 text-xs font-bold tracking-[0.2em] text-pink-light uppercase">Admin</p>
         )}
         <nav aria-label="Primary">
           <RailLinks items={nav.rail} />

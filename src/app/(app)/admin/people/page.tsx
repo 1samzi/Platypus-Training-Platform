@@ -151,7 +151,7 @@ export default async function PeoplePage() {
                     <p className="mt-1 flex flex-wrap gap-2 text-sm">
                       <span className="badge bg-slate-soft text-slate-ink">{isRole(m.role) ? ROLE_LABEL[m.role] : m.role}</span>
                       <StatusBadge active={m.active} />
-                      {cohort?.cohorts && <span className="badge bg-marigold-soft text-forest">{cohort.cohorts.label}</span>}
+                      {cohort?.cohorts && <span className="badge bg-pink-soft text-forest">{cohort.cohorts.label}</span>}
                       <span className="text-muted">Joined {date.format(new Date(m.joined_at))}</span>
                     </p>
                   </div>

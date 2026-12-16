@@ -56,7 +56,7 @@ export default async function Courses() {
                     ) : (
                       <span className="badge bg-slate-soft text-slate-ink">Not published</span>
                     )}
-                    {draft && published && <span className="badge bg-marigold-soft text-forest">Draft v{draft.number}</span>}
+                    {draft && published && <span className="badge bg-pink-soft text-forest">Draft v{draft.number}</span>}
                   </span>
                 </span>
                 <span className="text-sm text-muted">

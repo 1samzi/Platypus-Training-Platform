@@ -8,7 +8,7 @@ export const ENTRANCES: { role: Role; title: string; blurb: string; emoji: strin
     title: "Sales reps",
     blurb: "Door-to-door training, scripts and practice.",
     emoji: "🚪",
-    panel: "bg-gradient-to-br from-marigold-soft to-mint-soft",
+    panel: "bg-gradient-to-br from-pink-soft to-mint-soft",
   },
   {
     role: "tech",
@@ -22,6 +22,6 @@ export const ENTRANCES: { role: Role; title: string; blurb: string; emoji: strin
     title: "Admins",
     blurb: "People, courses, reviews and reports.",
     emoji: "🗂️",
-    panel: "bg-gradient-to-br from-slate-soft to-marigold-soft",
+    panel: "bg-gradient-to-br from-slate-soft to-pink-soft",
   },
 ];
