@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { submitEvidence } from "@/app/(app)/lesson/actions";
 import { formatDateTime } from "@/lib/dates";
+import { MAX_PHOTOS } from "@/lib/files";
+import { FileList, type ListedFile } from "@/components/files/file-list";
+import { FileUploader } from "@/components/files/file-uploader";
 
 export type EvidenceItem = {
   id: string;
@@ -10,6 +13,7 @@ export type EvidenceItem = {
   status: "pending" | "approved" | "changes_requested";
   submitted_at: string;
   comments: string | null;
+  photos?: ListedFile[];
 };
 
 export function EvidencePanel(props: {
@@ -19,9 +23,11 @@ export function EvidencePanel(props: {
   ready: boolean;
   approved: boolean;
   history: EvidenceItem[];
+  draftPhotos?: ListedFile[];
   onSubmitted?: () => void;
 }) {
   const [history, setHistory] = useState(props.history);
+  const [photos, setPhotos] = useState<ListedFile[]>(props.draftPhotos ?? []);
   const [body, setBody] = useState("");
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +43,8 @@ export function EvidencePanel(props: {
     const res = await submitEvidence(props.requirementId, body, requestKey);
     setBusy(false);
     if (!res.ok) return setError(res.message);
-    setHistory((h) => [{ id: res.evidenceId, revision: res.revision, body, status: "pending", submitted_at: new Date().toISOString(), comments: null }, ...h]);
+    setHistory((h) => [{ id: res.evidenceId, revision: res.revision, body, status: "pending", submitted_at: new Date().toISOString(), comments: null, photos }, ...h]);
+    setPhotos([]);
     setBody("");
     setRequestKey(crypto.randomUUID());
     props.onSubmitted?.();
@@ -73,6 +80,23 @@ export function EvidencePanel(props: {
               {latest ? "Describe what you changed" : "Describe what you did"}
             </label>
             <textarea id="evidence-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={10000} rows={5} className="field-input" required />
+            <fieldset className="space-y-2">
+              <legend className="field-label">Photos (optional)</legend>
+              <FileList files={photos} compact canRemove={!props.preview} onRemoved={(id) => setPhotos((p) => p.filter((x) => x.id !== id))} />
+              {props.preview || !props.requirementId ? (
+                <p className="text-sm text-muted">Photo upload is off in preview.</p>
+              ) : (
+                <FileUploader
+                  kind="evidence_photo"
+                  targetId={props.requirementId}
+                  label={photos.length ? "Add another photo" : "Add photos"}
+                  hint={`Up to ${MAX_PHOTOS} photos: JPEG, PNG or WebP, 5 MB each. Location data is removed.`}
+                  multiple
+                  disabled={photos.length >= MAX_PHOTOS}
+                  onUploaded={(f) => setPhotos((p) => [...p, { id: f.id, filename: f.filename, caption: f.caption, mime: f.mime, size: f.size }])}
+                />
+              )}
+            </fieldset>
             {error && <p role="alert" className="rounded-xl bg-terracotta-soft px-4 py-3 font-semibold text-terracotta-ink">{error}</p>}
             <button type="submit" className="btn-primary" disabled={props.preview || busy || !body.trim()}>
               {props.preview ? "Submitting is off in preview" : busy ? "Submitting…" : latest ? "Resubmit for sign-off" : "Submit for sign-off"}
@@ -94,6 +118,7 @@ export function EvidencePanel(props: {
                   {h.status === "approved" ? "Approved" : h.status === "pending" ? "Waiting for review" : "Revision requested"}
                 </p>
                 <p className="whitespace-pre-wrap">{h.body}</p>
+                {h.photos && h.photos.length > 0 && <div className="mt-2"><FileList files={h.photos} compact /></div>}
                 {h.comments && <p className="mt-1 text-terracotta-ink">Feedback: {h.comments}</p>}
               </li>
             ))}

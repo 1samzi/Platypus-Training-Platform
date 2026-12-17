@@ -63,7 +63,32 @@ member on the server, and Postgres row level security enforces the same rules in
   returned only when permission for that translation is recorded as confirmed.
 - Nothing in these tables feeds completion, progress or clearance.
 
+## Files and certificates
+- Files are in a private storage bucket with no access policies: no browser role can list, read or
+  sign objects, and there are no public URLs. The server signs a two-minute link only after
+  row-level security shows the person may see the file (`/files/<id>`, never cached).
+- Learners see a lesson's files only when assigned that course version and the course is unlocked;
+  sign-off photos only their own. Admins see their organization's files.
+- Uploads go to one-time signed upload URLs for a path the database chose. Nothing is readable
+  until the server has checked the stored bytes: only real PDF, JPEG, PNG and WebP files; PDFs with
+  scripts, launch actions, attachments or forms are refused; images are decoded and re-saved
+  (hidden content and location data removed). The bucket also enforces type and a 10 MB limit.
+- Only admins add lesson files, only to drafts; published files are frozen by a trigger. Learners
+  add photos only to their own sign-off; submitted photos become part of the review record.
+- Certificates are readable only by the learner and admins (`certificate()` returns nothing to
+  anyone else); the revoke reason is admin-only. There is no public verification page.
+- The housekeeping job is callable only with `CRON_SECRET`; its database function only with the
+  secret key.
+
 ## Tested by
+- `tests/integration/files-certificates.test.ts`: upload permissions, type and size limits,
+  disguised files, PDFs with scripts (plain, escaped, compressed), image re-saving without metadata,
+  visibility by assignment, role and lock, private bucket, frozen published files, shared objects
+  across versions, photo ownership and limits, certificate numbering, access and revocation,
+  housekeeping.
+- `tests/e2e/files.spec.ts`: the Milestone 5 acceptance flow (PDF open by the assigned rep, 404 for a
+  technician by direct URL, sign-off photo, certificate), keyboard-only use at 360px, video resume
+  and a blocked embed.
 - `tests/integration/daily-use.test.ts`: role/draft visibility, rights and URL rules, private saved
   items and preferences, Calgary-midnight rotation, dated overrides, verse permission, reminders
   once per event and owner-only, deactivated users, starter library import.

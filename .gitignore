@@ -58,3 +58,6 @@ supabase/.branches/
 # Supplied "-Transparent" logo exports have background-removal speckle; public/brand is
 # built from the "-White" originals instead (pnpm brand:build). Kept locally for reference.
 design/logos/*-Transparent.png
+
+# Local backups (private material)
+/backups/

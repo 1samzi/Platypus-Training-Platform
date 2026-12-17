@@ -1,0 +1,80 @@
+# Admin guide
+
+For the people who run Platypus Academy day to day. Admins sign in at **Admins** on the sign-in page
+and confirm with their authenticator app every time.
+
+## The shape of onboarding
+
+- A **course** is a set of lessons. A lesson can have reading, an in-app video, files (PDFs and
+  images), a practice task, a quiz, and a practical **sign-off** that an admin approves.
+- A **path** is the onboarding for a role: courses in order, with each course unlocking the next.
+  Tick **Completing this path clears the person for field work** for the onboarding path, so
+  finishing it issues a certificate.
+- At launch there is one path per role: sales onboarding and technician onboarding.
+
+## Inviting people
+
+1. **People → Invite member**. Enter their name, work email and role (sales rep, technician or admin),
+   and optionally a cohort, for example "January 2027 start".
+2. They get an email with a link valid for the time you chose. If it expires, open their invite and
+   send it again.
+3. To stop someone's access (for example they left), open them in **People** and choose **Deactivate**. It takes
+   effect immediately, and their records stay.
+
+## Building or changing training
+
+1. **Courses → New course**, add lessons, and fill each one in. Changes save automatically.
+   - **Video:** paste an unlisted YouTube link. In YouTube Studio, check **Allow embedding** is on for
+     that video. Anyone with an unlisted link can watch it, so keep confidential material out of videos.
+   - **Files:** under the lesson, **Add a file**. Only PDF (up to 10 MB) and JPEG, PNG or WebP images
+     (up to 5 MB) are accepted. A PDF with scripts or attachments is refused: re-save it with
+     Print → Save as PDF.
+   - **Sign-off:** turn it on and write the checklist the reviewer will tick.
+2. **Preview as learner** to check a lesson, then **Publish**. The app lists anything still missing.
+3. Published courses are locked so people's records stay accurate. To change one, choose
+   **Edit as version 2**, make the changes, and publish again. People who already started keep the
+   version they started. New assignments get the new one.
+4. **Paths → New path**: add the courses in order, tick **Completing this path clears the person for
+   field work**, and publish.
+
+## Assigning onboarding
+
+**Paths → the path → Assign**, then choose people, a whole role, or a cohort, plus a due date. People
+see it on their home screen right away, with reminders the day before it's due and after it's overdue.
+
+## Reviewing sign-offs
+
+**Reviews** lists practicals waiting for you, with the learner's notes and photos. Tick every
+checklist item and choose **Approve**, or write what needs to change and choose
+**Request revision**. You cannot review your own work.
+
+## Certificates
+
+When someone finishes every required course in their path, the app issues their certificate
+automatically. It is numbered (PWW-0001, PWW-0002…).
+
+- **Learners** see "You're certified" on their home screen and can print it, or save it as a PDF.
+- **Admins** open anyone's certificate from **People → the person**.
+- If a clearance was issued by mistake, **Revoke** it with a reason. The certificate then shows as
+  revoked, and the history is kept.
+
+## Library and daily cards
+
+- **Library → New item** for books, scripts and field guides. An item can only be published once its
+  usage rights are confirmed. The library is optional and never affects training.
+- **Daily cards:** a rotation of quotes and challenges, plus cards for specific dates. A verse shows
+  its full text only once you record that permission for that translation is confirmed; until then
+  only the reference shows.
+
+## Dashboard and reports
+
+The **Dashboard** shows who is overdue, waiting for review or field ready. Filter by role, cohort or
+status, and use **Export CSV** to download the same table.
+
+## If something goes wrong
+
+- **Someone can't sign in:** check they are active in **People**. Send a new invite, or ask them to use
+  **Forgot password**.
+- **An admin lost their authenticator:** see "Admin recovery" in [SETUP.md](SETUP.md).
+- **A video shows "Video unavailable":** turn on **Allow embedding** for it in YouTube Studio, or check
+  the video wasn't made private.

@@ -42,6 +42,18 @@ export async function markProgress(
   return { ok: true, acknowledged: !!data.acknowledged_at, practiceDone: !!data.practice_done_at, completed: !!data.completed_at };
 }
 
+/** Where the learner stopped in the lesson video (resumes there next time). Best effort. */
+export async function saveVideoPosition(requirementId: string, seconds: number) {
+  if (!Id.safeParse(requirementId).success || !Number.isFinite(seconds) || !(await learner())) return;
+  const supabase = await createClient();
+  await supabase.rpc("update_progress", {
+    p_requirement_id: requirementId,
+    p_acknowledge: false,
+    p_practice_done: false,
+    p_position_seconds: Math.max(0, Math.min(86400, Math.floor(seconds))),
+  });
+}
+
 export type QuizResult =
   | {
       ok: true;

@@ -14,11 +14,21 @@ const MESSAGES: Record<string, string> = {
   locked: "Finish the earlier courses first. This one is still locked.",
   version_frozen: "This version is published and locked. Start a new draft to change it.",
   stale: "This changed somewhere else. Refresh and try again.",
+  too_many_files: "That is the most files allowed here. Remove one first.",
+  upload_pending: "Wait for your photos to finish uploading.",
+  review_pending: "Your last submission is waiting for review.",
+  already_approved: "This sign-off is already approved.",
+  file_name: "The file name is missing or too long. Rename the file and try again.",
+  file_caption: "Keep the caption under 300 characters.",
 };
+
+const PASS_THROUGH = new Set(["file_type", "file_size"]);
 
 export function friendlyDbError(error: DbError, fallback = "Something went wrong. Please try again."): string {
   if (!error) return fallback;
   if (error.hint && MESSAGES[error.hint]) return MESSAGES[error.hint];
+  // These database messages are already written for people ("only PDF, JPEG… files are allowed").
+  if (error.message && error.hint && PASS_THROUGH.has(error.hint)) return error.message.charAt(0).toUpperCase() + error.message.slice(1) + ".";
   if (error.code === "23505") return "That already exists.";
   return fallback;
 }

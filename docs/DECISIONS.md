@@ -37,6 +37,14 @@ and `engineering.md`.
 | D-030 | 2026-12-18 | Verse preference defaults to showing verses and can be turned off in Settings or from the card. The choice is private (admins cannot read it) and never touches training. | Spec: optional, private, unrelated to progress. Owner prefers including verses. |
 | D-031 | 2026-12-18 | Reminders are in-app only and generated from current state when a learner opens the app: assignment, one day before due, after the deadline, review decision and clearance. Each is created exactly once (dedupe key). A path is one reminder; courses inside it are not repeated. No scheduler or email is needed. | Spec: in-app reminders once per event, email for invitations only. Learners only see reminders inside the app, so generating on visit is equivalent and avoids a background job. |
 | D-032 | 2026-12-18 | Calgary time: Alberta stays on UTC-6 all year from 1 Nov 2026 (IANA tzdata 2026c). The database already applies this; the app no longer trusts the runtime for dates after that point (Node here ships tzdata 2026b and still says UTC-7). Due dates saved before this fix with the old offset were moved back one hour (migration 20261218000200). | Found while testing the Calgary-midnight rotation: the app and database disagreed by an hour. |
+| D-033 | 2026-12-19 | Files live in a private Supabase Storage bucket. The browser uploads straight to storage with a one-time signed upload URL (Vercel limits request bodies to 4.5 MB); the server then checks the stored bytes and only then marks the file ready. Files open through `/files/<id>`, which checks row-level security on every request and answers with a two-minute signed link. Learners see a lesson's files only when assigned that version and the course is unlocked; sign-off photos are visible to their owner and admins. | Spec acceptance: "A rep can open the PDF. A technician cannot access that lesson or file even by direct URL." |
+| D-034 | 2026-12-19 | Allowed types instead of a virus scanner (RC-2): PDF, JPEG, PNG and WebP only, decided by the file's contents. PDFs with scripts, launch actions, attachments or forms are refused (compressed and escaped names are checked too). Images are decoded and re-saved, which removes hidden content and location data; sign-off photos are always saved as JPEG (max 2048 px). Limits: PDF 10 MB, images 5 MB, 20 files per lesson, 4 photos per submission. Admins upload lesson files; learners upload only photos for their own sign-offs. | Owner: "specific file types allowed rather than having a virus scanner." |
+| D-035 | 2026-12-19 | Lesson files follow their lesson's version: frozen once published, carried into a new draft (sharing the stored object), removed from storage only when no version uses them. Publishing waits for uploads to finish. A lesson may consist of only a file (for example a PDF guide). | Keeps learners' records accurate (D-015) without copying files. |
+| D-036 | 2026-12-19 | Video stays as unlisted YouTube (or Vimeo) links, played inside the lesson page: privacy-enhanced embeds, no related videos from other channels, the player cannot open new windows. The app remembers where a learner stopped (the existing `position_seconds`) and offers to resume. Watching never counts toward completion. A video that does not allow embedding shows a clear message. Unlisted links can still be shared by anyone who has one; nothing confidential goes in videos. | Owner: videos in the app, hosted as unlisted YouTube rather than stored by us. |
+| D-037 | 2026-12-19 | Certificate of completion: one per clearance, numbered per organization (PWW-0001…), shown on a printable page (Print → Save as PDF) with the learner's name, role, path, the courses in it, the date cleared (Calgary) and the admin who signed off the last practical. Private to the learner and admins; no public verification page. A revoked clearance shows the certificate as revoked and it cannot be printed as valid. | Owner: printable certificate. Brief: nothing published externally. |
+| D-038 | 2026-12-19 | After certification learners keep their account and access to lessons, the library and daily cards; the home screen leads with "You're certified". Nothing new is assigned automatically. | Owner: onboarding is one-and-done; keep access. |
+| D-039 | 2026-12-19 | A daily job (`/api/cron/housekeeping`, Vercel Cron, protected by `CRON_SECRET`) touches the database, removes unfinished uploads after a day and unsent sign-off photos after 30 days, and deletes stored objects nothing points to. | Owner is starting on the Supabase Free plan, which pauses a project after a week without activity; onboarding happens in bursts. |
+| D-040 | 2026-12-19 | Launch scope: one onboarding path per role. Moving assigned people to a newer course version, "duplicate course" and course-list tabs are deferred: onboarding is short, so people finish on the version they started. | Owner: "one and done… one curriculum for now", about 50 users at launch. |
 
 ## Requirement changes
 
@@ -56,6 +64,16 @@ Effect on milestones:
 - **M3** delivers path/course management, audiences, prerequisites and configurable clearance rules. The 32-module import becomes an optional "Load starter template" action.
 - **M1** is unaffected.
 
+### RC-2 (19 Dec 2026): files, video and certificate for a one-time onboarding
+Source: owner, via project lead. About 50 users at launch; onboarding is "one and done".
+
+| Area | Spec as written | Now |
+|---|---|---|
+| Malware | Scan uploads and quarantine before access | No scanner. Only PDF, JPEG, PNG and WebP are accepted, checked by contents; PDFs with active content are refused; images are re-saved (D-034). |
+| Video | YouTube/Vimeo embed; uploaded MP4/audio with captions | Unlisted YouTube played in the app, with resume (D-036). No uploaded video or audio. |
+| Completion | Field ready badge | Adds a printable certificate (D-037); learners keep access afterwards (D-038). |
+| Versions | Deliberate migration of assigned people to a new version | Deferred (D-040). |
+
 ## Open questions for the owner
 
 1. Email provider for invitations and password resets at staging (e.g. Resend or company SMTP).
@@ -67,13 +85,12 @@ Effect on milestones:
    stores each verse with translation, source and permission status (as the spec requires) and shows
    reference-only cards for any verse without confirmed permission.
 3. Real logo files and role photography: not available yet (placeholders in use).
-4. Supabase plan: authenticator-app (TOTP) MFA is included on all plans, including Free. Only
-   phone/SMS MFA is a paid add-on. Plan choice can be settled at staging (Free is enough to start;
-   Pro adds daily backups and no project pausing, which matter for production).
+4. Supabase plan: **owner chose Free to start** (Pro, about US$25/month, adds daily backups and
+   no pausing). On Free, the daily housekeeping job keeps the project awake (D-039) and backups are
+   manual (docs/DEPLOY.md). Revisit before or soon after launch.
 
 ## Not yet built (tracked)
 
-- File uploads (evidence photos/PDFs, lesson materials) with private storage, type checks and
-  malware scanning before access. Evidence is text until then (D-021).
-- Moving already-assigned people to a newer course or path version (D-025).
-- Courses page tabs (drafts / published / archived) and "duplicate course".
+- Moving already-assigned people to a newer course or path version (D-025, deferred by D-040).
+- Courses page tabs (drafts / published / archived) and "duplicate course" (deferred by D-040).
+- Uploaded video or audio, and a malware scanner (replaced by RC-2; add if needs change).

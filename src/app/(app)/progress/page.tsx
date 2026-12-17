@@ -67,7 +67,10 @@ export default async function Progress() {
                     <li key={p.id} className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold">{p.path_versions?.title}</span>
                       {active ? (
-                        <span className="badge bg-mint-soft text-mint-ink">Field ready since {formatDate(active.granted_at)}</span>
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="badge bg-mint-soft text-mint-ink">Field ready since {formatDate(active.granted_at)}</span>
+                          <Link href={`/certificate/${active.id}`} className="btn-secondary btn-sm">View certificate</Link>
+                        </span>
                       ) : (
                         <span className="badge bg-slate-soft text-slate-ink">
                           {left.length} required lesson{left.length === 1 ? "" : "s"} left{left.some((r) => r.lessons?.require_approval) ? ", including a sign-off" : ""}

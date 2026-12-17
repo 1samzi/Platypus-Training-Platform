@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
-const PUBLIC_PREFIXES = ["/login", "/invite", "/auth", "/reset-password"];
+// /api/cron checks its own secret (Vercel Cron sends no session).
+const PUBLIC_PREFIXES = ["/login", "/invite", "/auth", "/reset-password", "/api/cron"];
 
 function isPublic(pathname: string) {
   return pathname === "/" || PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));

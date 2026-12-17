@@ -6,6 +6,7 @@ import { VideoEmbed } from "./video-embed";
 import { QuizPanel, type QuizQuestion, type AttemptSummary } from "./quiz-panel";
 import { NotesPanel } from "./notes-panel";
 import { EvidencePanel, type EvidenceItem } from "./evidence-panel";
+import { FileList, type ListedFile } from "@/components/files/file-list";
 import { StatusDot, type LessonState } from "@/components/lesson-status";
 import { markProgress, openLesson } from "@/app/(app)/lesson/actions";
 
@@ -49,6 +50,9 @@ export function LessonView(props: {
   attempts: AttemptSummary[];
   evidence: EvidenceItem[];
   note: string;
+  files?: ListedFile[];
+  draftPhotos?: ListedFile[];
+  resumeAt?: number;
 }) {
   const { mode, requirementId, lesson, questions } = props;
   const preview = mode === "preview";
@@ -69,6 +73,7 @@ export function LessonView(props: {
 
   const hasQuiz = questions.length > 0;
   const hasPractice = lesson.practice_prompt.trim().length > 0;
+  const files = props.files ?? [];
 
   async function record(input: { acknowledge?: boolean; practiceDone?: boolean }) {
     if (preview || !requirementId) return;
@@ -133,11 +138,16 @@ export function LessonView(props: {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           {lesson.video_url ? (
-            <VideoEmbed url={lesson.video_url} title={lesson.title} />
-          ) : (
+            <VideoEmbed url={lesson.video_url} title={lesson.title} requirementId={preview ? null : requirementId} resumeAt={props.resumeAt} />
+          ) : lesson.body.trim() || !files.length ? (
             <article className="card" aria-label="Reading">
               <RichText text={lesson.body} />
             </article>
+          ) : (
+            <section className="card space-y-3" aria-labelledby="lesson-files-main">
+              <h2 id="lesson-files-main" className="text-xl font-black text-forest">Lesson material</h2>
+              <FileList files={files} />
+            </section>
           )}
 
           <div className="card p-0 sm:p-0">
@@ -188,15 +198,7 @@ export function LessonView(props: {
               )}
               {tab === "materials" && (
                 <div className="space-y-3">
-                  {lesson.video_url && (
-                    <p>
-                      Video:{" "}
-                      <a href={lesson.video_url} target="_blank" rel="noopener noreferrer" className="font-bold text-forest underline underline-offset-4">
-                        open in a new tab
-                      </a>
-                    </p>
-                  )}
-                  <p className="text-muted">No downloadable files for this lesson.</p>
+                  <FileList files={files} empty="No files for this lesson." />
                 </div>
               )}
               {tab === "practice" && (
@@ -226,6 +228,7 @@ export function LessonView(props: {
                       rubric={lesson.rubric}
                       approved={state.approved}
                       history={props.evidence}
+                      draftPhotos={props.draftPhotos ?? []}
                       onSubmitted={() => setEvidenceStatus("pending")}
                       ready={
                         (!lesson.require_ack || state.acknowledged) &&

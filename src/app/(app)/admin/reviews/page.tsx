@@ -6,6 +6,7 @@ import { formatDateTime } from "@/lib/dates";
 import { RichText } from "@/components/lesson/rich-text";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { ReviewForm } from "./review-form";
+import { FileList } from "@/components/files/file-list";
 
 export const metadata: Metadata = { title: "Reviews" };
 
@@ -22,10 +23,11 @@ type Ev = {
     enrollments: { course_versions: { title: string } | null } | null;
   } | null;
   reviews: { decision: string; comments: string; reviewed_at: string }[];
+  files: { id: string; filename: string; caption: string; mime: string; size_bytes: number; status: string }[];
 };
 
 const SELECT =
-  "id, revision, body, status, submitted_at, requirement_id, memberships(id, display_name), requirements(lessons(title, practice_prompt, rubric), enrollments(course_versions(title))), reviews(decision, comments, reviewed_at)";
+  "id, revision, body, status, submitted_at, requirement_id, memberships(id, display_name), requirements(lessons(title, practice_prompt, rubric), enrollments(course_versions(title))), reviews(decision, comments, reviewed_at), files(id, filename, caption, mime, size_bytes, status)";
 
 export default async function Reviews({ searchParams }: PageProps<"/admin/reviews">) {
   await requireRole("admin");
@@ -87,6 +89,12 @@ export default async function Reviews({ searchParams }: PageProps<"/admin/review
                 <div className="rounded-xl border border-line bg-white p-4">
                   <p className="mb-2 text-sm font-bold text-muted">Their evidence</p>
                   <RichText text={ev.body} />
+                  {ev.files.some((f) => f.status === "ready") && (
+                    <div className="mt-3">
+                      <p className="mb-2 text-sm font-bold text-muted">Photos</p>
+                      <FileList compact files={ev.files.filter((f) => f.status === "ready").map((f) => ({ id: f.id, filename: f.filename, caption: f.caption, mime: f.mime, size: f.size_bytes }))} />
+                    </div>
+                  )}
                 </div>
                 {earlier.length > 0 && (
                   <details className="text-sm">

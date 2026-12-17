@@ -13,6 +13,8 @@ import { Notice } from "@/components/form-status";
 import type { QuestionInput } from "@/lib/course-schemas";
 import { AddLessonForm, AssignForm, PublishPanel, SettingsForm, type AssignableMember } from "../course-forms";
 import { LessonEditor } from "../lesson-editor";
+import { LessonFilesPanel } from "../lesson-files";
+import { lessonFiles } from "@/lib/files.server";
 import { deleteLesson, moveLesson, setArchived, startDraft } from "../actions";
 
 export const metadata: Metadata = { title: "Course builder" };
@@ -105,6 +107,7 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
   const list = lessons ?? [];
   const current = list.find((l) => l.id === selected) ?? (editable ? list[0] : undefined);
 
+  const files = current ? await lessonFiles(current.id) : [];
   let problems: string[] = [];
   let editorQuestions: QuestionInput[] = [];
   if (editable) {
@@ -233,6 +236,12 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
             ) : (
               <p className="text-muted">Locked. Use Preview to see it as a learner, or start a new draft to edit.</p>
             )}
+            <LessonFilesPanel
+              key={`files-${current.id}`}
+              lessonId={current.id}
+              editable={editable}
+              files={files.filter((f) => f.status === "ready").map((f) => ({ id: f.id, filename: f.filename, caption: f.caption, mime: f.mime, size: f.size_bytes }))}
+            />
           </>
         ) : (
           <div className="py-10 text-center text-muted" id="lesson-editor">

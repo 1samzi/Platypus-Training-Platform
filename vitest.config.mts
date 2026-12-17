@@ -10,6 +10,8 @@ export default defineConfig({
         extends: true,
         test: {
           name: "integration",
+          // Server modules (file checks) are exercised directly; "server-only" guards Next bundles only.
+          alias: { "server-only": fileURLToPath(new URL("./tests/stubs/empty.ts", import.meta.url)) },
           include: ["tests/integration/**/*.test.ts"],
           environment: "node",
           testTimeout: 30000,

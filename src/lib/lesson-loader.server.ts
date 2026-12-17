@@ -4,6 +4,18 @@ import type { LessonData, PlaylistItem } from "@/components/lesson/lesson-view";
 import type { QuizQuestion, AttemptSummary } from "@/components/lesson/quiz-panel";
 import { lessonState } from "@/components/lesson-status";
 import type { EvidenceItem } from "@/components/lesson/evidence-panel";
+import type { ListedFile } from "@/components/files/file-list";
+
+type FileCols = { id: string; filename: string; caption: string; mime: string; size_bytes: number; evidence_id: string | null };
+const FILE_COLS = "id, filename, caption, mime, size_bytes, evidence_id";
+const listed = (f: FileCols): ListedFile => ({ id: f.id, filename: f.filename, caption: f.caption, mime: f.mime, size: f.size_bytes });
+
+/** Ready files for a lesson, as row-level security lets the signed-in person see them. */
+async function loadLessonFiles(lessonId: string): Promise<ListedFile[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("files").select(FILE_COLS).eq("lesson_id", lessonId).eq("status", "ready").order("created_at").returns<FileCols[]>();
+  return (data ?? []).map(listed);
+}
 
 const LESSON_COLS = "id, lineage_id, title, objective, minutes, body, video_url, require_ack, practice_prompt, require_practice, required, require_approval, rubric";
 
@@ -18,7 +30,7 @@ export async function loadLearnerLesson(requirementId: string) {
   const supabase = await createClient();
   const { data: req } = await supabase
     .from("requirements")
-    .select("id, enrollment_id, lesson_id, acknowledged_at, practice_done_at, quiz_passed_at, approved_at, completed_at, enrollments!inner(course_version_id, course_versions(title, pass_mark))")
+    .select("id, enrollment_id, lesson_id, acknowledged_at, practice_done_at, quiz_passed_at, approved_at, completed_at, position_seconds, enrollments!inner(course_version_id, course_versions(title, pass_mark))")
     .eq("id", requirementId)
     .maybeSingle<{
       id: string;
@@ -29,6 +41,7 @@ export async function loadLearnerLesson(requirementId: string) {
       quiz_passed_at: string | null;
       approved_at: string | null;
       completed_at: string | null;
+      position_seconds: number;
       enrollments: { course_version_id: string; course_versions: { title: string; pass_mark: number } | null };
     }>();
   if (!req) return null;
@@ -38,7 +51,7 @@ export async function loadLearnerLesson(requirementId: string) {
   const lock = ((locks ?? []) as { enrollment_id: string; blocked_by: string[] }[]).find((l) => l.enrollment_id === req.enrollment_id);
   if (lock) return { locked: true as const, blockedBy: lock.blocked_by, courseTitle: req.enrollments.course_versions?.title ?? "Course" };
 
-  const [lesson, questions, siblings, attempts] = await Promise.all([
+  const [lesson, questions, siblings, attempts, files, photoRows] = await Promise.all([
     supabase.from("lessons").select(LESSON_COLS).eq("id", req.lesson_id).single<LessonData>(),
     loadQuestions(req.lesson_id),
     supabase
@@ -53,7 +66,10 @@ export async function loadLearnerLesson(requirementId: string) {
       .eq("requirement_id", req.id)
       .order("submitted_at", { ascending: false })
       .returns<AttemptSummary[]>(),
+    loadLessonFiles(req.lesson_id),
+    supabase.from("files").select(FILE_COLS).eq("requirement_id", req.id).eq("status", "ready").order("created_at").returns<FileCols[]>(),
   ]);
+  const photos = photoRows.data ?? [];
   if (!lesson.data) return null;
 
   const { data: evidenceRows } = await supabase
@@ -62,7 +78,11 @@ export async function loadLearnerLesson(requirementId: string) {
     .eq("requirement_id", req.id)
     .order("revision", { ascending: false })
     .returns<(Omit<EvidenceItem, "comments"> & { reviews: { comments: string }[] })[]>();
-  const evidence: EvidenceItem[] = (evidenceRows ?? []).map(({ reviews, ...e }) => ({ ...e, comments: reviews[0]?.comments || null }));
+  const evidence: EvidenceItem[] = (evidenceRows ?? []).map(({ reviews, ...e }) => ({
+    ...e,
+    comments: reviews[0]?.comments || null,
+    photos: photos.filter((p) => p.evidence_id === e.id).map(listed),
+  }));
 
   const { data: note } = await supabase.from("notes").select("body").eq("lesson_lineage_id", lesson.data.lineage_id).maybeSingle();
 
@@ -79,6 +99,9 @@ export async function loadLearnerLesson(requirementId: string) {
   return {
     locked: false as const,
     evidence,
+    files,
+    draftPhotos: photos.filter((p) => !p.evidence_id).map(listed),
+    resumeAt: req.position_seconds,
     lesson: lesson.data,
     questions,
     courseTitle: req.enrollments.course_versions?.title ?? "Course",
@@ -106,9 +129,10 @@ export async function loadPreviewLesson(lessonId: string) {
     .eq("id", lessonId)
     .maybeSingle<LessonData & { course_version_id: string; course_versions: { course_id: string; title: string; pass_mark: number } | null }>();
   if (!lesson) return null;
-  const [questions, siblings] = await Promise.all([
+  const [questions, siblings, files] = await Promise.all([
     loadQuestions(lesson.id),
     supabase.from("lessons").select("id, title, minutes").eq("course_version_id", lesson.course_version_id).order("position").order("id"),
+    loadLessonFiles(lesson.id),
   ]);
   const list = siblings.data ?? [];
   const courseId = lesson.course_versions?.course_id ?? "";
@@ -116,6 +140,7 @@ export async function loadPreviewLesson(lessonId: string) {
   return {
     courseId,
     lesson,
+    files,
     questions,
     courseTitle: lesson.course_versions?.title ?? "Course",
     passMark: lesson.course_versions?.pass_mark ?? 80,

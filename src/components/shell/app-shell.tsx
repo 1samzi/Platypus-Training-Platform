@@ -33,13 +33,13 @@ export function AppShell({ member, unread = 0, children }: { member: Member; unr
   const learner = member.role !== "admin";
   const nav = navFor(member.role);
   return (
-    <div className="min-h-dvh lg:pl-72">
+    <div className="min-h-dvh lg:pl-72 print:pl-0">
       <a href="#main" className="sr-only z-50 rounded-lg bg-pink px-4 py-2 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
 
       {/* Desktop: fixed left rail */}
-      <aside className="on-forest fixed inset-y-0 left-0 hidden w-72 flex-col bg-forest px-4 py-6 lg:flex" aria-label="Main">
+      <aside className="on-forest fixed inset-y-0 left-0 hidden w-72 flex-col bg-forest px-4 py-6 lg:flex print:hidden" aria-label="Main">
         <Link href={ROLE_HOME[member.role]} className="mb-6 rounded-xl px-2 py-1">
           <Lockup />
         </Link>
@@ -73,7 +73,7 @@ export function AppShell({ member, unread = 0, children }: { member: Member; unr
       </aside>
 
       {/* Mobile: compact top bar */}
-      <header className="on-forest sticky top-0 z-30 flex items-center justify-between bg-forest px-4 py-3 lg:hidden">
+      <header className="on-forest sticky top-0 z-30 flex items-center justify-between bg-forest px-4 py-3 lg:hidden print:hidden">
         <Link href={ROLE_HOME[member.role]} className="rounded-lg">
           <Wordmark />
         </Link>
@@ -85,12 +85,12 @@ export function AppShell({ member, unread = 0, children }: { member: Member; unr
         </span>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12">
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:max-w-none print:p-0">
         {children}
       </main>
 
       {/* Mobile: bottom navigation */}
-      <nav aria-label="Primary" className="on-forest fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-forest pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav aria-label="Primary" className="on-forest fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-forest pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
         <BottomLinks items={nav.bottom} />
       </nav>
     </div>

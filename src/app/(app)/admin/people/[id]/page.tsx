@@ -131,7 +131,10 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
                     <p className="font-bold">{pe.path_versions?.title} <span className="text-sm font-normal text-muted">v{pe.path_versions?.number}</span></p>
                     {active ? (
                       <>
-                        <span className="badge bg-mint-soft text-mint-ink">Field ready since {formatDate(active.granted_at)}</span>
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="badge bg-mint-soft text-mint-ink">Field ready since {formatDate(active.granted_at)}</span>
+                          <Link href={`/certificate/${active.id}`} className="font-bold text-forest underline underline-offset-4">Certificate</Link>
+                        </span>
                         <RevokeClearanceForm clearanceId={active.id} membershipId={m.id} />
                       </>
                     ) : pe.completed_at ? (
@@ -140,7 +143,10 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
                       <span className="text-sm text-muted">In progress{pe.due_at ? ` · due ${formatDate(pe.due_at)}` : ""}</span>
                     )}
                     {history.filter((c) => c.revoked_at).map((c) => (
-                      <p key={c.id} className="text-sm text-terracotta-ink">Clearance revoked {formatDate(c.revoked_at)}: {c.revoke_reason}</p>
+                      <p key={c.id} className="text-sm text-terracotta-ink">
+                        Clearance revoked {formatDate(c.revoked_at)}: {c.revoke_reason}{" "}
+                        <Link href={`/certificate/${c.id}`} className="underline">Certificate</Link>
+                      </p>
                     ))}
                   </li>
                 );

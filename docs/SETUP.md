@@ -63,11 +63,29 @@ pnpm typecheck
 Integration and end-to-end tests create throwaway organizations and users in the local database and
 refuse to run against anything other than localhost. `pnpm db:reset` wipes and re-applies migrations.
 
+## Files, video and the daily job
+
+- Uploaded files go to the private `academy-files` storage bucket, which the migrations create.
+  Images are checked and re-saved with `sharp` (installed with the app).
+- Lesson videos are unlisted YouTube (or Vimeo) links. Make sure "Allow embedding" is on for each
+  video in YouTube Studio; otherwise the lesson shows "Video unavailable".
+- `CRON_SECRET` (32+ random characters) protects the daily housekeeping job in `vercel.json`. To run
+  it locally:
+
+```powershell
+curl.exe -H "Authorization: Bearer <your CRON_SECRET>" http://localhost:3000/api/cron/housekeeping
+```
+
 ## Admin recovery
 
 If an admin loses their authenticator, another admin cannot reset it from the app yet. Remove the
 factor from Supabase Studio (Authentication → Users → the user → MFA factors), and the admin will be
 asked to enrol again at next sign-in.
+
+## Going live
+
+See [DEPLOY.md](DEPLOY.md) for the deployment checklist and backups, and
+[ADMIN-GUIDE.md](ADMIN-GUIDE.md) for day-to-day admin tasks.
 
 ## Not yet configured (needed for staging)
 

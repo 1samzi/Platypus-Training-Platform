@@ -66,11 +66,22 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
   const signOffs = enrollments.flatMap((e) =>
     e.requirements.filter((r) => r.lessons?.require_approval).map((r) => ({ r, course: e.course_versions?.title ?? "", ev: evidence.get(r.id) })),
   );
-  const cleared = clearances.some((c) => !c.revoked_at);
+  const certificate = clearances.find((c) => !c.revoked_at);
+  const cleared = !!certificate;
   const resumeInfo = resume ? titles.get(resume.requirementId) : null;
 
   return (
     <div className="space-y-6">
+      {certificate && (
+        <section aria-labelledby="certified-heading" className="card flex flex-col items-start gap-4 border-2 border-mint" data-testid="certified">
+          <div>
+            <p className="text-sm font-bold tracking-[0.2em] text-pink uppercase">Onboarding complete</p>
+            <h2 id="certified-heading" className="text-2xl font-black text-forest">You’re certified</h2>
+            <p className="text-muted">Cleared {formatDate(certificate.granted_at)}. Lessons, the library and daily cards stay here whenever you want a refresher.</p>
+          </div>
+          <Link href={`/certificate/${certificate.id}`} className="btn-primary">View certificate</Link>
+        </section>
+      )}
       <section aria-labelledby="progress-heading" className="card space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="progress-heading" className="text-2xl font-black text-forest">
