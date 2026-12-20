@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandWordmark, PlatypusMark } from "@/components/logo";
+import { BrandWordmark } from "@/components/logo";
 import { findOpenInvite } from "@/lib/invites.server";
 import { ROLE_LABEL } from "@/lib/roles";
 import { AcceptForm } from "./accept-form";
@@ -14,7 +14,6 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div className="flex items-center gap-3">
-        <PlatypusMark className="h-12 w-auto" />
         <BrandWordmark variant="horizontal" className="h-6 w-auto" priority />
       </div>
       {invite ? (

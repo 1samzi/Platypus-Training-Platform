@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type Notification = {
   id: string;
-  kind: "assigned" | "due_soon" | "overdue" | "review_approved" | "review_changes" | "cleared";
+  kind: "assigned" | "due_soon" | "overdue" | "review_approved" | "review_changes" | "cleared" | "badge";
   title: string;
   body: string;
   link: string;
@@ -17,6 +17,8 @@ export type Notification = {
  */
 export async function syncNotifications(): Promise<number> {
   const supabase = await createClient();
+  // Badge updates first, so they are included in the unread count.
+  await supabase.rpc("sync_badges");
   const { data, error } = await supabase.rpc("sync_notifications");
   return error ? 0 : ((data as number | null) ?? 0);
 }

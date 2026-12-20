@@ -78,6 +78,20 @@ const SettingsSchema = z.object({
   description: z.string().max(2000),
 });
 
+const XpSchema = z.union([z.literal(""), z.coerce.number().int("Use a whole number.").min(0, "XP must be 0–5000.").max(5000, "XP must be 0–5000.")]);
+
+export async function savePathXp(pathId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await admin())) return FORBIDDEN;
+  if (!Id.safeParse(pathId).success) return { ok: false, message: "Invalid path." };
+  const parsed = XpSchema.safeParse(String(formData.get("xp") ?? "").trim());
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("paths").update({ xp: parsed.data === "" ? null : parsed.data }).eq("id", pathId);
+  if (error) return { ok: false, message: friendlyDbError(error) };
+  revalidatePath(pathUrl(pathId));
+  return { ok: true, message: parsed.data === "" ? "XP set to automatic." : `XP set to ${parsed.data}.` };
+}
+
 export async function savePathSettings(versionId: string, pathId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
   if (!(await admin())) return FORBIDDEN;
   const parsed = SettingsSchema.safeParse({ title: formData.get("title"), description: formData.get("description") ?? "" });

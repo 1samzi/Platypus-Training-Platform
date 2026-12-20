@@ -5,15 +5,8 @@ import { Lockup, Wordmark } from "@/components/logo";
 import { navFor } from "./nav-config";
 import { Icon } from "./icons";
 import { BottomLinks, RailLinks } from "./nav-links";
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0]!.toUpperCase())
-    .join("");
-}
+import { GameChips } from "@/components/game/stats";
+import { initials } from "@/lib/game";
 
 function Bell({ unread, className }: { unread: number; className: string }) {
   const label = unread > 0 ? `Notifications, ${unread} unread` : "Notifications";
@@ -29,7 +22,17 @@ function Bell({ unread, className }: { unread: number; className: string }) {
   );
 }
 
-export function AppShell({ member, unread = 0, children }: { member: Member; unread?: number; children: React.ReactNode }) {
+export function AppShell({
+  member,
+  unread = 0,
+  game = null,
+  children,
+}: {
+  member: Member;
+  unread?: number;
+  game?: { xp: number; streak: number } | null;
+  children: React.ReactNode;
+}) {
   const learner = member.role !== "admin";
   const nav = navFor(member.role);
   return (
@@ -72,20 +75,28 @@ export function AppShell({ member, unread = 0, children }: { member: Member; unr
         </div>
       </aside>
 
-      {/* Mobile: compact top bar */}
-      <header className="on-forest sticky top-0 z-30 flex items-center justify-between bg-forest px-4 py-3 lg:hidden print:hidden">
-        <Link href={ROLE_HOME[member.role]} className="rounded-lg">
-          <Wordmark />
-        </Link>
-        <span className="flex items-center gap-3">
-          {learner && <Bell unread={unread} className="h-10 w-10 text-white" />}
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-mint-soft font-bold text-forest" aria-label={member.display_name}>
-            {initials(member.display_name)}
+      {/* Top bar (all sizes): wordmark on phones; streak, XP, updates and you on the right. */}
+      <header className="sticky top-0 z-30 border-b border-forest/5 bg-white/85 backdrop-blur-md print:hidden">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-10">
+          <Link href={ROLE_HOME[member.role]} className="rounded-lg lg:hidden">
+            <Wordmark />
+          </Link>
+          <span className="hidden text-sm font-bold text-muted lg:block">Internal training by Platypus Window Wash</span>
+          <span className="flex items-center gap-2 sm:gap-3">
+            {game && <GameChips game={game} />}
+            {learner && <Bell unread={unread} className="h-10 w-10 text-forest hover:bg-ivory lg:hidden" />}
+            <span
+              className="hidden h-10 w-10 items-center justify-center rounded-full bg-linear-to-br from-pink to-forest text-sm font-bold text-white sm:flex"
+              aria-label={member.display_name}
+              role="img"
+            >
+              {initials(member.display_name)}
+            </span>
           </span>
-        </span>
+        </div>
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-12 print:max-w-none print:p-0">
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 print:max-w-none print:p-0">
         {children}
       </main>
 

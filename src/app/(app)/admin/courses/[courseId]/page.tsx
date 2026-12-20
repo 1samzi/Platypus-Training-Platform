@@ -13,9 +13,10 @@ import { Notice } from "@/components/form-status";
 import type { QuestionInput } from "@/lib/course-schemas";
 import { AddLessonForm, AssignForm, PublishPanel, SettingsForm, type AssignableMember } from "../course-forms";
 import { LessonEditor } from "../lesson-editor";
+import { XpForm } from "@/components/game/xp-form";
 import { LessonFilesPanel } from "../lesson-files";
 import { lessonFiles } from "@/lib/files.server";
-import { deleteLesson, moveLesson, setArchived, startDraft } from "../actions";
+import { deleteLesson, moveLesson, saveCourseXp, setArchived, startDraft } from "../actions";
 
 export const metadata: Metadata = { title: "Course builder" };
 
@@ -43,9 +44,9 @@ export default async function CourseBuilder({ params, searchParams }: PageProps<
   const supabase = await createClient();
   const { data: course } = await supabase
     .from("courses")
-    .select("id, title, archived_at, course_versions(id, number, status, title, description, pass_mark, published_at)")
+    .select("id, title, archived_at, xp, course_versions(id, number, status, title, description, pass_mark, published_at)")
     .eq("id", courseId)
-    .maybeSingle<{ id: string; title: string; archived_at: string | null; course_versions: Version[] }>();
+    .maybeSingle<{ id: string; title: string; archived_at: string | null; xp: number | null; course_versions: Version[] }>();
   if (!course) notFound();
 
   const versions = [...course.course_versions].sort((a, b) => b.number - a.number);
@@ -82,7 +83,7 @@ export default async function CourseBuilder({ params, searchParams }: PageProps<
       </nav>
 
       {view === "build" && (
-        <BuildView courseId={course.id} working={working} editable={editable} hasDraft={!!draft} selected={typeof sp.lesson === "string" ? sp.lesson : undefined} archived={!!course.archived_at} />
+        <BuildView courseId={course.id} working={working} editable={editable} hasDraft={!!draft} selected={typeof sp.lesson === "string" ? sp.lesson : undefined} archived={!!course.archived_at} xp={course.xp} />
       )}
       {typeof sp.imported === "string" && /^\d+$/.test(sp.imported) && (
         <div className="mb-4">
@@ -102,8 +103,10 @@ export default async function CourseBuilder({ params, searchParams }: PageProps<
   );
 }
 
-async function BuildView({ courseId, working, editable, hasDraft, selected, archived }: { courseId: string; working: Version; editable: boolean; hasDraft: boolean; selected?: string; archived: boolean }) {
+async function BuildView({ courseId, working, editable, hasDraft, selected, archived, xp }: { courseId: string; working: Version; editable: boolean; hasDraft: boolean; selected?: string; archived: boolean; xp: number | null }) {
   const supabase = await createClient();
+  const { data: autoXpData } = await supabase.rpc("course_auto_xp", { p_course: courseId });
+  const autoXp = (autoXpData as number | null) ?? 50;
   const { data: lessons } = await supabase
     .from("lessons")
     .select("id, title, position, minutes, objective, body, video_url, require_ack, practice_prompt, require_practice, required, require_approval, rubric, updated_at, questions(id, prompt, options, points, position)")
@@ -190,6 +193,11 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
             )}
           </section>
         )}
+
+        <section className="card space-y-3" aria-labelledby="xp-heading">
+          <h2 id="xp-heading" className="text-xl font-black text-forest">XP reward</h2>
+          <XpForm kind="course" action={saveCourseXp.bind(null, courseId)} current={xp} automatic={autoXp} />
+        </section>
 
         <section className="card space-y-2" aria-labelledby="archive">
           <h2 id="archive" className="text-xl font-black text-forest">{archived ? "Archived" : "Archive"}</h2>

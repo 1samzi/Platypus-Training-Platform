@@ -9,7 +9,8 @@ import { PageHeader } from "@/components/ui";
 import { Notice } from "@/components/form-status";
 import { ConfirmSubmit } from "@/components/confirm-submit";
 import { AddItemForm, AssignPathForm, ItemRulesForm, PathSettingsForm, PublishPathPanel } from "../path-forms";
-import { movePathItem, removePathItem, setPathArchived, startPathDraft } from "../actions";
+import { movePathItem, removePathItem, savePathXp, setPathArchived, startPathDraft } from "../actions";
+import { XpForm } from "@/components/game/xp-form";
 
 export const metadata: Metadata = { title: "Path builder" };
 
@@ -31,9 +32,9 @@ export default async function PathBuilder({ params, searchParams }: PageProps<"/
   const supabase = await createClient();
   const { data: path } = await supabase
     .from("paths")
-    .select("id, title, archived_at, path_versions(id, number, status, title, description, grants_clearance)")
+    .select("id, title, archived_at, xp, path_versions(id, number, status, title, description, grants_clearance)")
     .eq("id", pathId)
-    .maybeSingle<{ id: string; title: string; archived_at: string | null; path_versions: Version[] }>();
+    .maybeSingle<{ id: string; title: string; archived_at: string | null; xp: number | null; path_versions: Version[] }>();
   if (!path) notFound();
 
   const versions = [...path.path_versions].sort((a, b) => b.number - a.number);
@@ -71,7 +72,7 @@ export default async function PathBuilder({ params, searchParams }: PageProps<"/
       </nav>
 
       {view === "build" ? (
-        <BuildView pathId={path.id} working={working} editable={editable} hasDraft={!!draft} archived={archived} />
+        <BuildView pathId={path.id} working={working} editable={editable} hasDraft={!!draft} archived={archived} xp={path.xp} />
       ) : (
         <>
           {sp.published === "1" && published && (
@@ -84,7 +85,7 @@ export default async function PathBuilder({ params, searchParams }: PageProps<"/
   );
 }
 
-async function BuildView({ pathId, working, editable, hasDraft, archived }: { pathId: string; working: Version; editable: boolean; hasDraft: boolean; archived: boolean }) {
+async function BuildView({ pathId, working, editable, hasDraft, archived, xp }: { pathId: string; working: Version; editable: boolean; hasDraft: boolean; archived: boolean; xp: number | null }) {
   const supabase = await createClient();
   const [{ data: itemRows }, { data: courses }, problems] = await Promise.all([
     supabase
@@ -183,6 +184,11 @@ async function BuildView({ pathId, working, editable, hasDraft, archived }: { pa
             )}
           </section>
         )}
+        <section className="card space-y-3" aria-labelledby="xp-heading">
+          <h2 id="xp-heading" className="text-xl font-black text-forest">XP reward</h2>
+          <XpForm kind="path" action={savePathXp.bind(null, pathId)} current={xp} automatic={250} />
+        </section>
+
         <section className="card space-y-2" aria-labelledby="archive-path">
           <h2 id="archive-path" className="text-xl font-black text-forest">{archived ? "Archived" : "Archive"}</h2>
           <p className="text-sm text-muted">{archived ? "Hidden from new assignments." : "Stops new assignments. People already assigned keep going."}</p>

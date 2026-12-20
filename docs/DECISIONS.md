@@ -45,6 +45,11 @@ and `engineering.md`.
 | D-038 | 2026-12-19 | After certification learners keep their account and access to lessons, the library and daily cards; the home screen leads with "You're certified". Nothing new is assigned automatically. | Owner: onboarding is one-and-done; keep access. |
 | D-039 | 2026-12-19 | A daily job (`/api/cron/housekeeping`, Vercel Cron, protected by `CRON_SECRET`) touches the database, removes unfinished uploads after a day and unsent sign-off photos after 30 days, and deletes stored objects nothing points to. | Owner is starting on the Supabase Free plan, which pauses a project after a week without activity; onboarding happens in bursts. |
 | D-040 | 2026-12-19 | Launch scope: one onboarding path per role. Moving assigned people to a newer course version, "duplicate course" and course-list tabs are deferred: onboarding is short, so people finish on the version they started. | Owner: "one and done… one curriculum for now", about 50 users at launch. |
+| D-042 | 2026-12-21 | Visual redesign (M6) in the style of the owner's "trail" mockups, kept in the handbook palette: forest, ivory and logo pink replace the mockup's purple and cyan; mint for complete, gold for XP. Rounded white cards on a warm canvas, pill buttons and chips, a sticky white top bar with streak, XP, updates and initials. Phones keep Home, Training, Library, Progress, More at the bottom (handbook). The app's wording is kept (Complete / In progress / Not started / Locked). The pink mascot drawing is removed everywhere (top bar, sign-in pages, favicon): wordmark only. | Owner: redesign "in this vein, keep the same wordings… keep the colors close… get rid of the penguin" (the mascot). |
+| D-043 | 2026-12-21 | XP: every course is worth XP when finished, 10 per lesson minute rounded to 50 (at least 50) unless an admin sets an amount (0–5000) on the course; finishing a whole path adds a bonus, 250 unless set. XP belongs to the course or path, not a version, so changing it re-scores everyone. Computed in the database from completion records; the browser never sends scores. | Owner: "for each course/path there should be exp assigned to kind of gamify it." |
+| D-044 | 2026-12-21 | Streaks: Calgary days in a row with the learner's own training activity (opening a lesson, confirming, practice, watching a video, a quiz attempt, a sign-off submission). Admin actions on a learner's record don't count. The streak shown stays alive until the end of the day after the last activity. | Mockups show a day streak. |
+| D-045 | 2026-12-21 | Badges, awarded automatically from real records, themed on the trade: First Squeegee (first lesson), Spotless (100% on a first quiz try), Clean Sweep (first course), On a Roll (3-day streak), Signed Off (first practical approved), Streak-Free Shine (7-day streak), Ahead of Schedule (finished before a due date), High Rise (1,000 XP), Field Ready (certified; disappears if the clearance is revoked). Each earned badge creates one "Badge earned" update. Shown on home, Progress and the admin's person page. | Owner: "new requirement to add badges that fit the theme of the site." |
+| D-046 | 2026-12-21 | Cohort leaderboard: learners see only cohorts they belong to, ranked by XP then badges, with each person's name, role, XP, badge count and streak; no emails, ids or training details. Admins see every cohort and can open each person. Someone in no cohort sees an empty state. | Owner: "have a cohorts leaderboard as well." |
 | D-041 | 2026-12-20 | Courses can be written in a Word template (.docx) and uploaded (**Courses → Import from Word**). The template is labelled tables with the course builder's own fields: one Course table, a table per lesson, a table per quiz question. The upload is checked with the builder's rules and saved in one transaction as a draft course (nothing is saved if any part is wrong; every problem is listed). Videos are links in the template; PDFs and pictures are added in the builder afterwards. Files are read on the server (zip size limits, text only; nothing in the document runs). Word rather than CSV/Excel because lessons are long text with headings and bullets. | Owner: "a template that can be used to just upload a file, keep it same format as our course creation page … if it is possible with a word document use that." |
 
 ## Requirement changes
@@ -74,6 +79,17 @@ Source: owner, via project lead. About 50 users at launch; onboarding is "one an
 | Video | YouTube/Vimeo embed; uploaded MP4/audio with captions | Unlisted YouTube played in the app, with resume (D-036). No uploaded video or audio. |
 | Completion | Field ready badge | Adds a printable certificate (D-037); learners keep access afterwards (D-038). |
 | Versions | Deliberate migration of assigned people to a new version | Deferred (D-040). |
+
+### RC-3 (21 Dec 2026): gamification and redesign
+Source: owner. The handbook listed "Leaderboards, points, streaks" as later, separately estimated
+work and hid Team and Achievements from learners in v1.
+
+| Area | Spec as written | Now |
+|---|---|---|
+| Points, streaks, badges | Later | XP per course and path (D-043), streaks (D-044), badges (D-045). |
+| Leaderboards / Team | Later; hidden for learners | Cohort leaderboard visible to learners in that cohort: name, role, XP, badges and streak only (D-046). |
+| Privacy | Learners see only their own data | Unchanged for training details; the leaderboard deliberately shows cohort-mates' names and scores. |
+| Look | Handbook screens | Trail-style redesign in the same palette; mascot removed (D-042). |
 
 ## Open questions for the owner
 

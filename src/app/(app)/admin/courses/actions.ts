@@ -105,6 +105,21 @@ export async function saveSettings(versionId: string, courseId: string, _prev: A
   return { ok: true, message: "Course settings saved." };
 }
 
+
+const XpSchema = z.union([z.literal(""), z.coerce.number().int("Use a whole number.").min(0, "XP must be 0–5000.").max(5000, "XP must be 0–5000.")]);
+
+export async function saveCourseXp(courseId: string, _prev: ActionState, formData: FormData): Promise<ActionState> {
+  if (!(await admin())) return FORBIDDEN;
+  if (!Id.safeParse(courseId).success) return { ok: false, message: "Invalid course." };
+  const parsed = XpSchema.safeParse(String(formData.get("xp") ?? "").trim());
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]!.message };
+  const supabase = await createClient();
+  const { error } = await supabase.from("courses").update({ xp: parsed.data === "" ? null : parsed.data }).eq("id", courseId);
+  if (error) return { ok: false, message: friendlyDbError(error) };
+  revalidatePath(builderPath(courseId));
+  return { ok: true, message: parsed.data === "" ? "XP set to automatic." : `XP set to ${parsed.data}.` };
+}
+
 export async function publishVersion(versionId: string, courseId: string, _prev: ActionState): Promise<ActionState> {
   if (!(await admin())) return FORBIDDEN;
   const supabase = await createClient();

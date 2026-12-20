@@ -31,6 +31,7 @@ const PATHS: Record<NavIcon, React.ReactNode> = {
       <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" />
     </>
   ),
+  trophy: <path d="M8 4.5h8v5a4 4 0 0 1-8 0zM8 6.5H5.5a2.5 2.5 0 0 0 2.6 3.4M16 6.5h2.5a2.5 2.5 0 0 1-2.6 3.4M12 13.5v3M8.5 20h7M9.5 20l.5-3.5h4l.5 3.5" />,
   path: (
     <>
       <circle cx="6" cy="18" r="2.2" />

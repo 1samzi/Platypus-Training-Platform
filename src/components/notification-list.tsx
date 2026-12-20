@@ -9,6 +9,7 @@ const TONE: Record<Notification["kind"], { label: string; cls: string }> = {
   review_approved: { label: "Approved", cls: "bg-mint-soft text-mint-ink" },
   review_changes: { label: "Revision", cls: "bg-terracotta-soft text-terracotta-ink" },
   cleared: { label: "Field ready", cls: "bg-mint-soft text-mint-ink" },
+  badge: { label: "Badge", cls: "bg-gold-soft text-gold-ink" },
 };
 
 export function NotificationList({ items }: { items: Notification[] }) {

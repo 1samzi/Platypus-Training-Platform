@@ -27,3 +27,4 @@ supplied 32 modules are an optional starter template.
 | 3 | Admin-defined paths, audiences, prerequisites, reviews, clearance; optional 32-module starter template | Done |
 | 4 | Library (shelves, search, filters, saved items), daily cards with optional private verses, in-app reminders | Done |
 | 5 | Private lesson files and sign-off photos (allowed types only), in-app YouTube with resume, printable certificates, daily housekeeping, pilot docs | Done |
+| 6 | Trail-style redesign (mascot removed), XP per course and path, streaks, themed badges, cohort leaderboard | Built, awaiting review |

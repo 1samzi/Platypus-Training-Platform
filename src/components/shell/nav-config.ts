@@ -1,9 +1,9 @@
 import type { Role } from "@/lib/roles";
 
-export type NavIcon = "home" | "training" | "library" | "progress" | "settings" | "people" | "more" | "bell" | "sun" | "path";
+export type NavIcon = "home" | "training" | "library" | "progress" | "settings" | "people" | "more" | "bell" | "sun" | "path" | "trophy";
 export type NavItem = { href: string; label: string; icon: NavIcon };
 
-// Team and Achievements are hidden for learners in v1 (handbook).
+// Leaderboard added in M6 at the owner's request (RC-3); badges live on Progress.
 export function navFor(role: Role): { rail: NavItem[]; bottom: NavItem[] } {
   if (role === "admin") {
     const rail: NavItem[] = [
@@ -14,6 +14,7 @@ export function navFor(role: Role): { rail: NavItem[]; bottom: NavItem[] } {
       { href: "/admin/courses", label: "Courses", icon: "training" },
       { href: "/admin/library", label: "Library", icon: "library" },
       { href: "/admin/daily", label: "Daily cards", icon: "sun" },
+      { href: "/leaderboard", label: "Leaderboard", icon: "trophy" },
       { href: "/settings", label: "Settings", icon: "settings" },
     ];
     return {
@@ -29,7 +30,7 @@ export function navFor(role: Role): { rail: NavItem[]; bottom: NavItem[] } {
     { href: "/progress", label: "Progress", icon: "progress" },
   ];
   return {
-    rail: [...core, { href: "/settings", label: "Settings", icon: "settings" }],
+    rail: [...core, { href: "/leaderboard", label: "Leaderboard", icon: "trophy" }, { href: "/settings", label: "Settings", icon: "settings" }],
     bottom: [...core, { href: "/more", label: "More", icon: "more" }],
   };
 }

@@ -6,6 +6,9 @@ import { getMyClearances, getMyEnrollments, getMyEvidence, getMyPaths } from "@/
 import { isOverdue, progressOf } from "@/lib/progress";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { EmptyState, PageHeader, ProgressBar } from "@/components/ui";
+import { getMyGame } from "@/lib/game.server";
+import { earnedBadges, formatXp } from "@/lib/game";
+import { BadgeGrid } from "@/components/game/badge-medal";
 
 export const metadata: Metadata = { title: "Progress" };
 
@@ -20,7 +23,7 @@ export default async function Progress() {
     .order("submitted_at", { ascending: false })
     .limit(20);
 
-  const [paths, clearances, evidence] = await Promise.all([getMyPaths(member.id), getMyClearances(member.id), getMyEvidence(member.id)]);
+  const [paths, clearances, evidence, game] = await Promise.all([getMyPaths(member.id), getMyClearances(member.id), getMyEvidence(member.id), getMyGame()]);
   const byId = new Map(enrollments.map((e) => [e.id, e]));
   const clearing = paths.filter((p) => p.path_versions?.grants_clearance);
   const feedback = enrollments.flatMap((e) =>
@@ -39,6 +42,18 @@ export default async function Progress() {
         <p role="alert" className="mb-6 rounded-xl bg-terracotta-soft p-4 font-semibold text-terracotta-ink">
           We could not load your progress. Refresh the page to retry.
         </p>
+      )}
+      {game && (
+        <section id="badges" className="card mb-6 scroll-mt-24 space-y-4" aria-labelledby="badges-title">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="badges-title" className="text-2xl font-black text-forest">Badges</h2>
+            <p className="text-muted">
+              <strong className="text-ink">{formatXp(game.xp)}</strong> · {earnedBadges(game).length} of {game.badges.length} badges ·
+              best streak {game.best_streak} {game.best_streak === 1 ? "day" : "days"}
+            </p>
+          </div>
+          <BadgeGrid badges={game.badges} />
+        </section>
       )}
       {!error && enrollments.length === 0 ? (
         <EmptyState title="No training assigned">

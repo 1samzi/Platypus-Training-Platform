@@ -1,7 +1,13 @@
 import Link from "next/link";
 import type { Member } from "@/lib/auth";
-import { getMyClearances, getMyEnrollments, getMyEvidence, getMyLocks, lessonTitles } from "@/lib/learning.server";
-import { nextDue, progressOf, resumeTarget, upcoming } from "@/lib/progress";
+import { getMyClearances, getMyEnrollments, getMyEvidence, getMyLocks, getMyPaths, lessonTitles } from "@/lib/learning.server";
+import { nextDue, progressOf, resumeTarget } from "@/lib/progress";
+import { getLeaderboard, getMyGame } from "@/lib/game.server";
+import { earnedBadges } from "@/lib/game";
+import { StatTiles } from "@/components/game/stats";
+import { TrailCard, buildTrails } from "@/components/game/trail";
+import { BadgeMedal } from "@/components/game/badge-medal";
+import { LeaderboardList } from "@/components/game/leaderboard";
 import { formatDate } from "@/lib/dates";
 import { EmptyState, ProgressBar } from "@/components/ui";
 import { DailyCard } from "@/components/daily-card";
@@ -27,13 +33,16 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
   // The layout syncs too, but renders in parallel with this page: sync first so new
   // reminders show on this load. Each reminder is created once, so repeating is safe.
   await syncNotifications();
-  const [{ data: enrollments, error }, locks, evidence, clearances, daily, notes] = await Promise.all([
+  const [{ data: enrollments, error }, locks, evidence, clearances, daily, notes, paths, game, board] = await Promise.all([
     getMyEnrollments(member.id),
     getMyLocks(),
     getMyEvidence(member.id),
     getMyClearances(member.id),
     getDailyCard(),
     getNotifications(10),
+    getMyPaths(member.id),
+    getMyGame(),
+    getLeaderboard(),
   ]);
   const unread = notes.filter((n) => !n.read_at).slice(0, 3);
   const locked = new Set(locks.keys());
@@ -62,7 +71,9 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
   const resume = resumeTarget(enrollments, locked);
   const due = nextDue(enrollments);
   const titles = lessonTitles(enrollments);
-  const next = upcoming(enrollments, locked).slice(0, 3);
+  const role = member.role === "tech" ? "tech" : member.role === "sales" ? "sales" : null;
+  const trails = buildTrails(enrollments, paths, locked, game, role);
+  const badges = earnedBadges(game);
   const signOffs = enrollments.flatMap((e) =>
     e.requirements.filter((r) => r.lessons?.require_approval).map((r) => ({ r, course: e.course_versions?.title ?? "", ev: evidence.get(r.id) })),
   );
@@ -82,6 +93,8 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
           <Link href={`/certificate/${certificate.id}`} className="btn-primary">View certificate</Link>
         </section>
       )}
+      <StatTiles game={game} percent={progress.percent} />
+
       <section aria-labelledby="progress-heading" className="card space-y-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="progress-heading" className="text-2xl font-black text-forest">
@@ -107,34 +120,44 @@ export async function LearnerProgressCard({ member }: { member: Member }) {
         )}
       </section>
 
+      {trails.map((t) => <TrailCard key={t.key} trail={t} />)}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-labelledby="badges-heading" className="card space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="badges-heading" className="text-2xl font-black text-forest">Badges</h2>
+            <Link href="/progress#badges" className="font-bold text-forest underline underline-offset-4">All badges →</Link>
+          </div>
+          {badges.length ? (
+            <ul className="flex flex-wrap gap-3" aria-label="Badges you have earned">
+              {badges.map((b) => (
+                <li key={b.code} className="flex w-20 flex-col items-center gap-1.5 text-center">
+                  <BadgeMedal badge={b} />
+                  <span className="text-xs leading-tight font-bold text-ink">{b.name}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted">Finish your first lesson to earn <strong className="text-ink">First Squeegee</strong>.</p>
+          )}
+          <p className="text-sm text-muted">{badges.length} of {game?.badges.length ?? 0} earned</p>
+        </section>
+
+        {board?.cohort && board.rows.length > 0 && (
+          <section aria-labelledby="board-heading" className="card space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="board-heading" className="text-2xl font-black text-forest">Leaderboard</h2>
+              <Link href="/leaderboard" className="font-bold text-forest underline underline-offset-4">Full board →</Link>
+            </div>
+            <p className="-mt-2 text-sm text-muted">{board.cohort.label}</p>
+            <LeaderboardList rows={board.rows} compact />
+          </section>
+        )}
+      </div>
+
       <Updates items={unread} />
 
       <DailyCard card={daily} />
-
-      {next.length > 0 && (
-        <section aria-labelledby="upcoming-heading" className="card">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 id="upcoming-heading" className="text-2xl font-black text-forest">Up next</h2>
-            <Link href="/training" className="font-bold text-forest underline underline-offset-4">All training →</Link>
-          </div>
-          <ul className="divide-y divide-line">
-            {next.map(({ req }) => {
-              const info = titles.get(req.id)!;
-              return (
-                <li key={req.id}>
-                  <Link href={`/lesson/${req.id}`} className="flex min-h-14 items-center justify-between gap-3 py-3">
-                    <span>
-                      <span className="block font-bold">{info.title}</span>
-                      <span className="text-sm text-muted">{info.course}</span>
-                    </span>
-                    <span className="shrink-0 text-sm text-muted">{info.minutes} min</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
 
       {signOffs.length > 0 && (
         <section aria-labelledby="signoffs-heading" className="card">

@@ -80,6 +80,17 @@ member on the server, and Postgres row level security enforces the same rules in
 - The housekeeping job is callable only with `CRON_SECRET`; its database function only with the
   secret key.
 
+## XP, badges and leaderboard
+- XP, streaks and badges are computed in the database from completion records, quiz attempts,
+  sign-offs and clearances; nothing is accepted from the browser. Training days are recorded by
+  triggers only for the learner's own actions.
+- `my_gamification()` returns only the caller's own numbers; `member_gamification()` only to admins
+  of that organization. Only admins can change course or path XP (column grant + RLS).
+- `cohort_leaderboard()` returns, for learners, only cohorts they belong to, and per person only
+  name, role, XP, badge count and streak (no ids, emails or training detail). Admins also get member
+  ids to open the person page. This is a deliberate exception to "learners see only their own data"
+  (RC-3).
+
 ## Tested by
 - `tests/integration/files-certificates.test.ts`: upload permissions, type and size limits,
   disguised files, PDFs with scripts (plain, escaped, compressed), image re-saving without metadata,

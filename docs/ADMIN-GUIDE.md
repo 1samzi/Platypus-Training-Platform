@@ -42,6 +42,16 @@ and confirm with their authenticator app every time.
 4. **Paths → New path**: add the courses in order, tick **Completing this path clears the person for
    field work**, and publish.
 
+## XP, badges and the leaderboard
+
+- Every course is worth **XP** when finished: by default 10 per lesson minute (at least 50). Change it
+  under **XP reward** on the course page; leave it blank for automatic. Finishing a whole path adds a
+  bonus (250 by default), set the same way on the path page. Changes re-score everyone.
+- **Badges** are awarded automatically (first lesson, a perfect first quiz, streaks, sign-offs,
+  finishing early, 1,000 XP, certification). See anyone's on **People → the person**.
+- The **Leaderboard** ranks each cohort by XP. Learners only see their own cohort, with names, role,
+  XP, badges and streak. Put people in a cohort when you invite them for them to appear.
+
 ## Assigning onboarding
 
 **Paths → the path → Assign**, then choose people, a whole role, or a cohort, plus a due date. People

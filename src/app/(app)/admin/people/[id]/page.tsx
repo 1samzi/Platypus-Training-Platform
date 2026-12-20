@@ -9,6 +9,9 @@ import { progressOf, isOverdue } from "@/lib/progress";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { PageHeader, ProgressBar } from "@/components/ui";
 import { RevokeClearanceForm } from "./revoke-form";
+import { getMemberGame } from "@/lib/game.server";
+import { earnedBadges, formatXp } from "@/lib/game";
+import { BadgeGrid } from "@/components/game/badge-medal";
 
 export const metadata: Metadata = { title: "Learner history" };
 
@@ -48,6 +51,7 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
   ]);
   const all = enrollments ?? [];
   const p = progressOf(all);
+  const game = m.role === "admin" ? null : await getMemberGame(m.id);
 
   return (
     <>
@@ -75,6 +79,18 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
             <ProgressBar value={p.percent ?? 0} label="Overall progress" />
             <p className="text-sm text-muted">{p.completed} of {p.total} required lessons complete</p>
           </section>
+          {game && (
+            <section className="card space-y-3" aria-labelledby="game-heading" data-testid="member-game">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="game-heading" className="text-xl font-black text-forest">XP and badges</h2>
+                <p className="text-sm text-muted">
+                  <strong className="text-ink">{formatXp(game.xp)}</strong> · {earnedBadges(game).length} of {game.badges.length} badges ·
+                  {" "}{game.streak}-day streak (best {game.best_streak})
+                </p>
+              </div>
+              <BadgeGrid badges={game.badges} />
+            </section>
+          )}
           {all.map((e) => {
             const ep = progressOf([{ ...e, required: true }]);
             return (
