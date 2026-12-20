@@ -2,6 +2,7 @@ export type DbError = { message?: string; hint?: string | null; code?: string } 
 
 const MESSAGES: Record<string, string> = {
   forbidden: "You do not have permission to do that.",
+  import_lessons: "A course needs 1 to 60 lessons.",
   not_found: "That record could not be found.",
   already_member: "That email already belongs to a team member.",
   invalid_cohort: "Choose a valid cohort.",

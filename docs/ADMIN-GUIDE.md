@@ -30,6 +30,11 @@ and confirm with their authenticator app every time.
      (up to 5 MB) are accepted. A PDF with scripts or attachments is refused: re-save it with
      Print → Save as PDF.
    - **Sign-off:** turn it on and write the checklist the reviewer will tick.
+   - **Writing it in Word instead:** **Courses → Import from Word**, download the template (with an
+     example, or blank), fill it in and upload it. Copy a Lesson or Question table to add more; questions
+     go right after their lesson. Keep the pink labels. Word headings and bullet lists carry over. It
+     creates a draft course; nothing is saved if the file has a problem, and the page lists what to fix.
+     Add PDFs and pictures in the builder afterwards.
 2. **Preview as learner** to check a lesson, then **Publish**. The app lists anything still missing.
 3. Published courses are locked so people's records stay accurate. To change one, choose
    **Edit as version 2**, make the changes, and publish again. People who already started keep the

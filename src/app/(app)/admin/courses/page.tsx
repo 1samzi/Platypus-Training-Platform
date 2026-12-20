@@ -66,7 +66,14 @@ export default async function Courses() {
             );
           })}
         </section>
-        <CreateCourseForm />
+        <div className="space-y-4">
+          <CreateCourseForm />
+          <div className="card space-y-2">
+            <h2 className="text-lg font-black text-forest">Have it in Word?</h2>
+            <p className="text-sm text-muted">Write a whole course in our Word template and upload it as a draft.</p>
+            <Link href="/admin/courses/import" className="btn-secondary">Import from Word</Link>
+          </div>
+        </div>
       </div>
     </>
   );

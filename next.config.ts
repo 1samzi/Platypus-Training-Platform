@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Enables forbidden() so non-admins get a real 403 on admin routes.
     authInterrupts: true,
+    // Course import uploads a Word file of up to 4 MB (Vercel caps requests at 4.5 MB).
+    serverActions: { bodySizeLimit: "5mb" },
   },
   poweredByHeader: false,
   async headers() {

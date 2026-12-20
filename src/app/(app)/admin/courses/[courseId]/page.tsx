@@ -84,6 +84,13 @@ export default async function CourseBuilder({ params, searchParams }: PageProps<
       {view === "build" && (
         <BuildView courseId={course.id} working={working} editable={editable} hasDraft={!!draft} selected={typeof sp.lesson === "string" ? sp.lesson : undefined} archived={!!course.archived_at} />
       )}
+      {typeof sp.imported === "string" && /^\d+$/.test(sp.imported) && (
+        <div className="mb-4">
+          <Notice tone="success">
+            Imported {sp.imported} lesson{sp.imported === "1" ? "" : "s"} as a draft. Check each lesson, add any files, then publish.
+          </Notice>
+        </div>
+      )}
       {view === "assign" && sp.published === "1" && published && (
         <div className="mb-4">
           <Notice tone="success">Published version {published.number}. New assignments get this version; people already assigned keep theirs.</Notice>
