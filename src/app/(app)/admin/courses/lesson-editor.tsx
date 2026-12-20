@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { LessonPayloadSchema, type LessonFields, type QuestionInput } from "@/lib/course-schemas";
 import { saveLesson } from "./actions";
 
@@ -13,6 +14,7 @@ function blankQuestion(): QuestionInput {
 type Status = { kind: "idle" | "dirty" | "saving" | "saved" } | { kind: "error"; message: string; stale?: boolean };
 
 export function LessonEditor(props: { lessonId: string; updatedAt: string; fields: LessonFields; questions: QuestionInput[] }) {
+  const router = useRouter();
   const [fields, setFields] = useState(props.fields);
   const [questions, setQuestions] = useState(props.questions);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -53,7 +55,11 @@ export function LessonEditor(props: { lessonId: string; updatedAt: string; field
       version.current = res.updatedAt;
       // Something changed while saving: save again.
       if (latest.current !== payload) schedule(300);
-      else setStatus({ kind: "saved" });
+      else {
+        setStatus({ kind: "saved" });
+        // Re-check the publish list and outline (titles, minutes) now that the lesson is saved.
+        router.refresh();
+      }
     } else {
       setStatus({ kind: "error", message: res.message, stale: res.stale });
     }
