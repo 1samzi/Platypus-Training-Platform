@@ -7,6 +7,7 @@ import { DailyCard } from "@/components/daily-card";
 import { calgaryToday, getDailyEntries, previewDaily, type DailyEntry } from "@/lib/daily.server";
 import { AUDIENCE_LABEL } from "@/lib/library";
 import { formatDate } from "@/lib/dates";
+import { PreviewDate } from "./preview-date";
 
 export const metadata: Metadata = { title: "Daily cards" };
 
@@ -17,7 +18,7 @@ function EntryRow({ e }: { e: DailyEntry }) {
         <span className="min-w-0">
           <span className="block font-bold text-forest">“{e.quote}”</span>
           <span className="text-sm text-muted">
-            {e.local_date ? formatDate(`${e.local_date}T12:00:00-07:00`) : `#${e.position}`}
+            {e.local_date ? formatDate(`${e.local_date}T18:00:00Z`) : `#${e.position}`}
             {e.theme && <> · {e.theme}</>} · {AUDIENCE_LABEL[e.audience]}
             {e.verse_reference && <> · {e.verse_reference}</>}
           </span>
@@ -45,6 +46,7 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
   ]);
   const rotation = entries.filter((e) => !e.local_date);
   const dated = entries.filter((e) => e.local_date);
+  const drafts = entries.filter((e) => e.status === "draft").length;
 
   return (
     <>
@@ -59,21 +61,19 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
       <section aria-labelledby="preview-heading" className="mb-8 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2 id="preview-heading" className="text-2xl font-black text-forest">
-            Preview · {date === today ? "today" : formatDate(`${date}T12:00:00-07:00`)}
+            Preview · {date === today ? "today" : formatDate(`${date}T18:00:00Z`)}
           </h2>
-          <form method="get" className="flex items-end gap-2">
-            <div>
-              <label htmlFor="preview-date" className="field-label">Date</label>
-              <input id="preview-date" name="date" type="date" defaultValue={date} className="field-input" />
-            </div>
-            <button type="submit" className="btn-secondary">Preview</button>
-          </form>
+          <PreviewDate date={date} today={today} />
         </div>
+        <p className="text-sm text-muted">
+          Shows only <strong>published</strong> cards, exactly as learners will see them on that day.
+          {drafts > 0 && <> {drafts} draft card{drafts === 1 ? " is" : "s are"} not included until published.</>}
+        </p>
         <div className="grid gap-4 lg:grid-cols-2">
           {([["Sales reps", sales], ["Technicians", tech]] as const).map(([label, card]) => (
             <div key={label} className="space-y-2">
               <p className="text-sm font-bold tracking-wide text-muted uppercase">{label} see</p>
-              {card ? <DailyCard card={card} /> : <EmptyState title="No card">Nothing is published for this audience, so the card is hidden.</EmptyState>}
+              {card ? <DailyCard card={card} dayLabel={date === today ? "Today" : formatDate(`${date}T18:00:00Z`)} /> : <EmptyState title="No card">Nothing is published for this audience, so the card is hidden.</EmptyState>}
             </div>
           ))}
         </div>

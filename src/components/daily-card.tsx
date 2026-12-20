@@ -2,13 +2,13 @@ import Link from "next/link";
 import type { DailyCard as Card } from "@/lib/library";
 
 /** Today's motivation. Renders nothing when there is no card (spec: hide gracefully). */
-export function DailyCard({ card }: { card: Card | null }) {
+export function DailyCard({ card, dayLabel = "Today" }: { card: Card | null; dayLabel?: string }) {
   if (!card) return null;
   return (
     <section aria-labelledby="daily-heading" className="card space-y-4 border-pink-soft bg-white" data-testid="daily-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="daily-heading" className="text-sm font-bold tracking-[0.2em] text-muted uppercase">
-          Today{card.theme && <> · {card.theme}</>}
+          {dayLabel}{card.theme && <> · {card.theme}</>}
         </h2>
       </div>
       <blockquote className="font-display text-2xl leading-snug font-black text-forest sm:text-3xl">“{card.quote}”</blockquote>
