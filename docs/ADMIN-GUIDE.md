@@ -35,6 +35,11 @@ and confirm with their authenticator app every time.
      go right after their lesson. Keep the pink labels. Word headings and bullet lists carry over. It
      creates a draft course; nothing is saved if the file has a problem, and the page lists what to fix.
      Add PDFs and pictures in the builder afterwards.
+   - **Let an AI draft it from your documents:** on the same page, download **Instructions for AI
+     assistants** (also in `docs/COURSE-TEMPLATE-AI-GUIDE.md`). Give an AI assistant those
+     instructions, the blank template and your SOPs or notes; it returns a filled-in .docx (or an HTML
+     file you open in Word and save as .docx). Check every lesson and quiz answer before publishing.
+     Only use an AI tool your company approves for confidential material.
 2. **Preview as learner** to check a lesson, then **Publish**. The app lists anything still missing.
 3. Published courses are locked so people's records stay accurate. To change one, choose
    **Edit as version 2**, make the changes, and publish again. People who already started keep the

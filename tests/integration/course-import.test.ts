@@ -25,7 +25,7 @@ describe("import_course", () => {
     const title = uniq("Imported");
     const { data: id, error } = await admin.rpc("import_course", {
       p_course: {
-        title, description: "From Word", pass_mark: 70,
+        title, description: "From Word", pass_mark: 70, xp: 450,
         lessons: [
           { fields: fields("One"), questions: [q] },
           { fields: fields("Two", { require_approval: true, rubric: [{ id: "r1", text: "Checked" }] }), questions: [] },
@@ -36,6 +36,7 @@ describe("import_course", () => {
     const db = service();
     const { data: v } = await db.from("course_versions").select("id, status, pass_mark, description").eq("course_id", id).single();
     expect(v).toMatchObject({ status: "draft", pass_mark: 70, description: "From Word" });
+    expect((await db.from("courses").select("xp").eq("id", id).single()).data!.xp).toBe(450);
     const { data: lessons } = await db.from("lessons").select("id, title, position, require_approval, rubric").eq("course_version_id", v!.id).order("position");
     expect(lessons!.map((l) => l.title)).toEqual(["One", "Two"]);
     expect(lessons![1]!.rubric).toEqual([{ id: "r1", text: "Checked" }]);

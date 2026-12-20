@@ -216,6 +216,7 @@ export async function buildCourseTemplate(kind: "example" | "blank"): Promise<Bu
             row(COURSE_ROWS.title, example ? "Door-to-door basics" : ""),
             row(COURSE_ROWS.description, example ? "First-week fundamentals for new sales reps." : ""),
             row(COURSE_ROWS.passMark, "80", "1–100"),
+            row(COURSE_ROWS.xp, example ? "300" : "", "0–5000. Blank = automatic (10 per lesson minute)."),
           ]),
           gap(),
           ...(example

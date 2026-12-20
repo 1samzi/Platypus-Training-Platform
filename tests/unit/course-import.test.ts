@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { zipSync } from "fflate";
 import { buildCourseTemplate } from "@/lib/course-template.server";
-import { ImportError, parseCourseDocx, tablesToCourse, toReading, type Para, type Table } from "@/lib/course-import";
+import { readFileSync } from "node:fs";
+import { COURSE_ROWS, ImportError, LESSON_ROWS, QUESTION_ROWS, parseCourseDocx, tablesToCourse, toReading, type Para, type Table } from "@/lib/course-import";
+import { buildAiGuide } from "@/lib/course-ai-guide";
 
 const P = (text: string, o: Partial<Para> = {}): Para => ({ text, heading: false, bullet: false, ...o });
 const row = (label: string, ...values: string[]) => [[P(label)], values.map((v) => P(v))];
@@ -26,6 +28,7 @@ describe("Word course template", () => {
     const c = parseCourseDocx(new Uint8Array(await buildCourseTemplate("example")));
     expect(c.title).toBe("Door-to-door basics");
     expect(c.pass_mark).toBe(80);
+    expect(c.xp).toBe(300);
     expect(c.lessons).toHaveLength(2);
     const [one, two] = c.lessons;
     expect(one!.fields.body).toContain("## What to look for\n\n- Windows");
@@ -104,5 +107,42 @@ describe("reading conversion", () => {
         P("Closing.\nSecond line."),
       ]),
     ).toBe("Intro line.\n\n## Steps\n\n- First\n- Second\n\n## Typed heading\n\nClosing.\nSecond line.");
+  });
+});
+
+describe("course XP row", () => {
+  const withXp = (v: string) => ({ rows: [row("Course title", "C"), row("XP for finishing this course (optional)", v)] });
+  it("is optional: blank or 'automatic' means automatic", () => {
+    expect(tablesToCourse([course(), lesson()]).xp).toBeNull();
+    expect(tablesToCourse([withXp(""), lesson()]).xp).toBeNull();
+    expect(tablesToCourse([withXp("Automatic"), lesson()]).xp).toBeNull();
+  });
+  it("accepts 0–5000, with or without 'XP' and thousands separators", () => {
+    expect(tablesToCourse([withXp("1,200 XP"), lesson()]).xp).toBe(1200);
+    expect(tablesToCourse([withXp("0"), lesson()]).xp).toBe(0);
+    expect(problems(() => tablesToCourse([withXp("6000"), lesson()]))[0]).toMatch(/0–5000/);
+    expect(problems(() => tablesToCourse([withXp("lots"), lesson()]))[0]).toMatch(/whole number/);
+  });
+});
+
+describe("AI assistant guide", () => {
+  it("names every label the importer accepts", () => {
+    const guide = buildAiGuide();
+    for (const label of [...Object.values(COURSE_ROWS), ...Object.values(LESSON_ROWS), ...Object.values(QUESTION_ROWS), "Option A", "Option F"]) {
+      expect(guide).toContain(`| ${label} |`);
+    }
+  });
+
+  it("the committed copy in docs/ is up to date", () => {
+    expect(readFileSync("docs/COURSE-TEMPLATE-AI-GUIDE.md", "utf8")).toBe(buildAiGuide());
+  });
+
+  it("its HTML fallback works: tables saved as .docx by Word import cleanly", () => {
+    // tests/fixtures/squeegee.docx: HTML written per the guide, opened in Word and saved as .docx.
+    const c = parseCourseDocx(new Uint8Array(readFileSync("tests/fixtures/squeegee.docx")));
+    expect(c).toMatchObject({ title: "Squeegee technique", xp: 250, pass_mark: 80 });
+    expect(c.lessons[0]!.fields.body).toBe("Start in the top corner with the blade tilted.\n\n## Steps\n\n- Wet the whole pane\n- Cut a dry edge at the top\n- Fan down without lifting\n\nWipe the blade between passes.");
+    expect(c.lessons[0]!.fields.rubric.map((r) => r.text)).toEqual(["Dry edge cut at the top", "No lifts mid-stroke"]);
+    expect(c.lessons[0]!.questions[0]!.correct_option_id).toBe("b");
   });
 });

@@ -22,12 +22,21 @@ export default async function ImportCoursePage() {
             <li>One course per file: a Course table, then a table for each lesson.</li>
             <li>Copy a Lesson or Question table to add more. Questions go right after their lesson.</li>
             <li>Keep the pink labels; type only in the white column.</li>
+            <li>XP is optional: leave it blank for automatic (10 per lesson minute).</li>
             <li>Word headings and bullet lists carry over into the reading.</li>
             <li>Add PDFs and pictures in the course builder after importing.</li>
           </ul>
           <div className="flex flex-wrap gap-2">
             <a href="/admin/courses/import/template" className="btn-primary" download>Download template with example</a>
             <a href="/admin/courses/import/template?kind=blank" className="btn-secondary" download>Blank template</a>
+          </div>
+          <div className="rounded-2xl bg-ivory p-4">
+            <h3 className="font-extrabold text-forest">Have documents already? Let an AI draft it</h3>
+            <p className="mt-1 text-sm text-muted">
+              Give an AI assistant your SOPs or notes, the blank template and these instructions. It fills in the
+              template for you to check and upload. Use only an AI tool your company approves for confidential material.
+            </p>
+            <a href="/admin/courses/import/ai-guide" className="btn-secondary btn-sm mt-3" download>Instructions for AI assistants</a>
           </div>
         </section>
         <ImportForm />

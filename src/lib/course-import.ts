@@ -20,6 +20,7 @@ export const COURSE_ROWS = {
   title: "Course title",
   description: "Description (optional)",
   passMark: "Quiz pass mark (%)",
+  xp: "XP for finishing this course (optional)",
 } as const;
 
 export const LESSON_ROWS = {
@@ -204,6 +205,8 @@ export type ImportedCourse = {
   title: string;
   description: string;
   pass_mark: number;
+  /** null = automatic (10 per lesson minute) */
+  xp: number | null;
   lessons: { fields: LessonFields; questions: QuestionInput[] }[];
 };
 
@@ -291,7 +294,7 @@ const firstIssue = (e: { issues: { message: string }[] }) => e.issues[0]?.messag
 
 export function tablesToCourse(tables: Table[]): ImportedCourse {
   const problems: string[] = [];
-  let course: { title: string; description: string; pass_mark: number } | null = null;
+  let course: { title: string; description: string; pass_mark: number; xp: number | null } | null = null;
   const lessons: ImportedCourse["lessons"] = [];
   let skipping = false;
 
@@ -314,7 +317,10 @@ export function tablesToCourse(tables: Table[]): ImportedCourse {
       if (title.length > 120) problems.push("Course title: keep it under 120 characters.");
       if (description.length > 2000) problems.push("Course description: keep it under 2,000 characters.");
       if (pass_mark < 1 || pass_mark > 100) problems.push("Quiz pass mark must be 1–100.");
-      course = { title, description, pass_mark };
+      const xpText = oneLine(get("xp")).replace(/\s*xp$/i, "").replace(/,/g, "");
+      const xp = /^(auto(matic)?)?$/i.test(xpText) ? null : wholeNumber([{ text: xpText, heading: false, bullet: false }], 0, "XP for finishing this course", problems);
+      if (xp !== null && (xp < 0 || xp > 5000)) problems.push("XP for finishing this course must be 0–5000, or blank for automatic.");
+      course = { title, description, pass_mark, xp };
       continue;
     }
 
