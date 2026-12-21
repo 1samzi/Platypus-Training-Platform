@@ -52,6 +52,7 @@ pnpm exec supabase db push
 - [ ] Add a second admin, so a lost phone never locks everyone out.
 - [ ] Optional: load the starter template with `pnpm import:starter --org "…" --yes`. Then review,
       edit and publish.
+- [ ] Load the daily quotes with `pnpm import:quotes --org "…" --yes`.
 - [ ] **Never run `pnpm seed:demo` here.** Confirm there are no `@demo.platypus.local` or
       `@test.platypus.local` accounts:
 

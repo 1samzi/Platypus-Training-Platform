@@ -82,9 +82,14 @@ automatically. It is numbered (PWW-0001, PWW-0002…).
 
 - **Library → New item** for books, scripts and field guides. An item can only be published once its
   usage rights are confirmed. The library is optional and never affects training.
-- **Daily cards:** a rotation of quotes and challenges, plus cards for specific dates. A verse shows
-  its full text only once you record that permission for that translation is confirmed; until then
-  only the reference shows.
+- **Daily cards** run by themselves: each day the app draws a quote from the quote library at random,
+  and nothing repeats until every quote has been shown. Use the date preview to see any day.
+- Search the **Quote library** and use **Turn off** for any quote you don't want shown. Select a quote
+  to edit it.
+- **Add a dated card** for a holiday or team event; it replaces that day's quote. If you type a verse
+  yourself, its full text shows only once you record that permission for that translation is
+  confirmed.
+- Learners who hide verses get a quote without faith wording.
 
 ## Dashboard and reports
 

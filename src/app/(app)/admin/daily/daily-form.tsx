@@ -14,13 +14,16 @@ const PERMISSION_LABEL = {
   granted: "Permission confirmed: show the verse text",
 };
 
-export function DailyForm({ entry }: { entry: DailyEntry | null }) {
+export function DailyForm({ entry, datedOnly = false }: { entry: DailyEntry | null; datedOnly?: boolean }) {
   const [state, action, pending] = useActionState(saveDaily.bind(null, entry?.id ?? null), null);
-  const [dated, setDated] = useState(Boolean(entry?.local_date));
+  const [dated, setDated] = useState(entry ? Boolean(entry.local_date) : datedOnly);
   return (
     <form onSubmit={keepValuesOnSubmit(action)} className="card space-y-5" aria-label={entry ? "Edit daily card" : "New daily card"}>
       <fieldset className="space-y-3">
         <legend className="text-base font-black text-ink">When it shows</legend>
+        {entry?.in_library && <p className="text-muted">Part of the quote library: the app draws it at random. Archive it to stop it appearing.</p>}
+        {datedOnly && <p className="text-muted">On its date, this card replaces the quote drawn from the library.</p>}
+        {!entry?.in_library && !datedOnly && <>
         <label className="flex items-center gap-3">
           <input type="radio" name="kind" checked={!dated} onChange={() => setDated(false)} className="h-5 w-5 accent-pink" />
           <span><strong>In the rotation</strong> <span className="text-muted">· one card per Calgary day, in order</span></span>
@@ -29,12 +32,18 @@ export function DailyForm({ entry }: { entry: DailyEntry | null }) {
           <input type="radio" name="kind" checked={dated} onChange={() => setDated(true)} className="h-5 w-5 accent-pink" />
           <span><strong>On a specific date</strong> <span className="text-muted">· replaces the rotation that day</span></span>
         </label>
+        </>}
         <div className="grid gap-4 sm:grid-cols-2">
           {dated ? (
             <div>
               <label htmlFor="d-date" className="field-label">Date (Calgary)</label>
               <input id="d-date" name="local_date" type="date" required defaultValue={entry?.local_date ?? ""} className="field-input" />
             </div>
+          ) : entry?.in_library ? (
+            <>
+              <input type="hidden" name="local_date" value="" />
+              <input type="hidden" name="position" value={entry.position} />
+            </>
           ) : (
             <div>
               <input type="hidden" name="local_date" value="" />

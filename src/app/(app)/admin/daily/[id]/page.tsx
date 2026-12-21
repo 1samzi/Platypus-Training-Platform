@@ -24,9 +24,11 @@ export default async function EditDaily({ params, searchParams }: PageProps<"/ad
       <PageHeader title={entry.theme || "Daily card"} />
       {created === "1" && <Notice tone="success">Card created as {entry.status}.</Notice>}
       <DailyForm entry={entry} />
-      <form action={deleteDaily.bind(null, entry.id)} className="flex justify-end">
-        <ConfirmSubmit message="Delete this daily card? This cannot be undone.">Delete card</ConfirmSubmit>
-      </form>
+      {!entry.in_library && (
+        <form action={deleteDaily.bind(null, entry.id)} className="flex justify-end">
+          <ConfirmSubmit message="Delete this daily card? This cannot be undone.">Delete card</ConfirmSubmit>
+        </form>
+      )}
     </div>
   );
 }

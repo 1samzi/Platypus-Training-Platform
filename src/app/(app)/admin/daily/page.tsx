@@ -8,6 +8,7 @@ import { calgaryToday, getDailyEntries, previewDaily, type DailyEntry } from "@/
 import { AUDIENCE_LABEL } from "@/lib/library";
 import { formatDate } from "@/lib/dates";
 import { PreviewDate } from "./preview-date";
+import { QuoteLibrary } from "./quote-library";
 
 export const metadata: Metadata = { title: "Daily cards" };
 
@@ -44,7 +45,8 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
     previewDaily(member.org_id, "sales", date),
     previewDaily(member.org_id, "tech", date),
   ]);
-  const rotation = entries.filter((e) => !e.local_date);
+  const library = entries.filter((e) => e.in_library);
+  const rotation = entries.filter((e) => !e.local_date && !e.in_library);
   const dated = entries.filter((e) => e.local_date);
   const drafts = entries.filter((e) => e.status === "draft").length;
 
@@ -52,7 +54,9 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
     <>
       <PageHeader eyebrow="Admin" title="Daily cards">
         <p className="max-w-prose text-lg text-muted">
-          One card per Calgary calendar day, changing at midnight. A dated card replaces the rotation on its day.
+          {library.length
+            ? "Each day the app draws a quote from the library at random, changing at midnight in Calgary. Nothing repeats until every quote has had its turn. Add a dated card only when you want something particular on a day."
+            : "One card per Calgary calendar day, changing at midnight. A dated card replaces the rotation on its day."}{" "}
           Verses are optional for learners and never affect training.
         </p>
       </PageHeader>
@@ -80,20 +84,23 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
       </section>
 
       <div className="mb-4 flex justify-end">
-        <Link href="/admin/daily/new" className="btn-primary">New card</Link>
+        <Link href="/admin/daily/new" className={library.length ? "btn-secondary" : "btn-primary"}>{library.length ? "Add a dated card" : "New card"}</Link>
       </div>
       {error ? (
         <p role="alert" className="rounded-xl bg-terracotta-soft p-4 font-semibold text-terracotta-ink">Could not load daily cards. Refresh to retry.</p>
       ) : (
+        <>
+        {library.length > 0 && <QuoteLibrary quotes={library} params={sp} />}
         <div className="grid gap-6 lg:grid-cols-2">
-          <section aria-labelledby="rotation-heading">
-            <h2 id="rotation-heading" className="mb-3 text-lg font-black text-ink">Rotation ({rotation.length})</h2>
+          {(!library.length || rotation.length > 0) && <section aria-labelledby="rotation-heading">
+            <h2 id="rotation-heading" className="mb-3 text-lg font-black text-ink">{library.length ? "Older rotation" : "Rotation"} ({rotation.length})</h2>
+            {library.length > 0 && <p className="mb-3 text-sm text-muted">Not used while the quote library is loaded.</p>}
             {rotation.length ? (
               <ul className="card divide-y divide-line p-0 sm:p-0">{rotation.map((e) => <EntryRow key={e.id} e={e} />)}</ul>
             ) : (
               <EmptyState title="No rotation yet">Add a few cards; learners see one per day in order.</EmptyState>
             )}
-          </section>
+          </section>}
           <section aria-labelledby="dated-heading">
             <h2 id="dated-heading" className="mb-3 text-lg font-black text-ink">Dated cards ({dated.length})</h2>
             {dated.length ? (
@@ -103,6 +110,7 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
             )}
           </section>
         </div>
+        </>
       )}
     </>
   );

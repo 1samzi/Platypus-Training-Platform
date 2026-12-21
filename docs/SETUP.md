@@ -49,6 +49,12 @@ seven-day daily rotation with verse references only. Review, confirm rights, edi
 in the app. Re-running skips what already exists. For a hosted database add
 `--yes`.
 
+## Quote library
+`pnpm import:quotes --org "Platypus Window Wash"` loads `../daily-quotes.csv` (columns `id`, `theme`,
+`reference`, `translation`, `verse`, `takeaway`), which the daily card draws from. The file stays
+outside the repository. Re-running adds only new ids and never overwrites edits. For a hosted
+database add `--yes`.
+
 ## Tests
 
 ```powershell

@@ -18,6 +18,7 @@
     "setup:admin": "tsx scripts/setup-admin.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "import:starter": "tsx scripts/import-starter.ts",
+    "import:quotes": "tsx scripts/import-quotes.ts",
     "backup:files": "tsx scripts/backup-files.ts",
     "brand:build": "node scripts/build-brand.mjs"
   },

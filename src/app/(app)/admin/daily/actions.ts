@@ -52,10 +52,19 @@ export async function saveDaily(id: string | null, _prev: ActionState, formData:
   redirect(`/admin/daily/${data.id}?created=1`);
 }
 
+/** Turn one library quote on or off. An off quote is never drawn; the others keep their days. */
+export async function setQuoteOn(id: string, on: boolean) {
+  if (!(await admin()) || !Id.safeParse(id).success || typeof on !== "boolean") return;
+  const supabase = await createClient();
+  await supabase.from("daily_entries").update({ status: on ? "published" : "archived" }).eq("id", id).eq("in_library", true);
+  revalidatePath("/admin/daily");
+}
+
 export async function deleteDaily(id: string) {
   if (!(await admin()) || !Id.safeParse(id).success) return;
   const supabase = await createClient();
-  await supabase.from("daily_entries").delete().eq("id", id);
+  // Library quotes are turned off instead: removing one would reshuffle everyone's days.
+  await supabase.from("daily_entries").delete().eq("id", id).eq("in_library", false);
   revalidatePath("/admin/daily");
   redirect("/admin/daily?deleted=1");
 }
