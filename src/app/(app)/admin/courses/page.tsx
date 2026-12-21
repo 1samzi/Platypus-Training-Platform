@@ -47,7 +47,7 @@ export default async function Courses() {
             return (
               <Link key={c.id} href={`/admin/courses/${c.id}`} className="card flex flex-wrap items-center justify-between gap-3 hover:border-forest">
                 <span>
-                  <span className="block text-xl font-black text-forest">{c.title}</span>
+                  <span className="block text-base font-black text-ink">{c.title}</span>
                   <span className="mt-1 flex flex-wrap gap-2 text-sm">
                     {c.archived_at ? (
                       <span className="badge bg-line text-muted">Archived</span>
@@ -69,7 +69,7 @@ export default async function Courses() {
         <div className="space-y-4">
           <CreateCourseForm />
           <div className="card space-y-2">
-            <h2 className="text-lg font-black text-forest">Have it in Word?</h2>
+            <h2 className="text-base font-black text-ink">Have it in Word?</h2>
             <p className="text-sm text-muted">Write a whole course in our Word template and upload it as a draft.</p>
             <Link href="/admin/courses/import" className="btn-secondary">Import from Word</Link>
           </div>

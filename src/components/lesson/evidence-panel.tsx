@@ -52,7 +52,7 @@ export function EvidencePanel(props: {
 
   return (
     <section aria-labelledby="signoff-heading" className="space-y-4 border-t border-line pt-4">
-      <h3 id="signoff-heading" className="text-lg font-black text-forest">Sign-off</h3>
+      <h3 id="signoff-heading" className="text-base font-black text-ink">Sign-off</h3>
       {props.rubric.length > 0 && (
         <div>
           <p className="font-semibold">Your reviewer checks that you:</p>

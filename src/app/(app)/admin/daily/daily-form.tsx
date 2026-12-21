@@ -20,7 +20,7 @@ export function DailyForm({ entry }: { entry: DailyEntry | null }) {
   return (
     <form onSubmit={keepValuesOnSubmit(action)} className="card space-y-5" aria-label={entry ? "Edit daily card" : "New daily card"}>
       <fieldset className="space-y-3">
-        <legend className="text-lg font-black text-forest">When it shows</legend>
+        <legend className="text-base font-black text-ink">When it shows</legend>
         <label className="flex items-center gap-3">
           <input type="radio" name="kind" checked={!dated} onChange={() => setDated(false)} className="h-5 w-5 accent-pink" />
           <span><strong>In the rotation</strong> <span className="text-muted">· one card per Calgary day, in order</span></span>
@@ -52,7 +52,7 @@ export function DailyForm({ entry }: { entry: DailyEntry | null }) {
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="text-lg font-black text-forest">Card</legend>
+        <legend className="text-base font-black text-ink">Card</legend>
         <div>
           <label htmlFor="d-theme" className="field-label">Theme</label>
           <input id="d-theme" name="theme" maxLength={60} defaultValue={entry?.theme} className="field-input" placeholder="e.g. Courage" />
@@ -68,7 +68,7 @@ export function DailyForm({ entry }: { entry: DailyEntry | null }) {
       </fieldset>
 
       <fieldset className="space-y-4">
-        <legend className="text-lg font-black text-forest">Verse <span className="text-base font-normal text-muted">(optional; learners can hide it)</span></legend>
+        <legend className="text-base font-black text-ink">Verse <span className="text-base font-normal text-muted">(optional; learners can hide it)</span></legend>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="d-ref" className="field-label">Reference</label>

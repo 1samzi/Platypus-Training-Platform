@@ -59,7 +59,7 @@ export default async function Reviews({ searchParams }: PageProps<"/admin/review
       <nav aria-label="Review lists" className="mb-6 flex gap-2">
         {[["", "Waiting"], ["done", "Recently reviewed"]].map(([v, label]) => (
           <Link key={v} href={v ? `/admin/reviews?view=${v}` : "/admin/reviews"} aria-current={(v === "done") === done ? "page" : undefined}
-            className={`min-h-11 rounded-full px-4 py-2 font-bold ${(v === "done") === done ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}>
+            className={`min-h-11 rounded-lg px-4 py-2 font-bold ${(v === "done") === done ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}>
             {label}
           </Link>
         ))}
@@ -78,7 +78,7 @@ export default async function Reviews({ searchParams }: PageProps<"/admin/review
             <article key={ev.id} className="card grid gap-6 lg:grid-cols-2" aria-label={`${ev.memberships?.display_name}: ${lesson?.title}`}>
               <div className="space-y-3">
                 <p className="text-sm text-muted">{ev.requirements?.enrollments?.course_versions?.title}</p>
-                <h2 className="text-2xl font-black text-forest">{lesson?.title}</h2>
+                <h2 className="text-lg font-black text-ink">{lesson?.title}</h2>
                 <p className="text-sm">
                   <Link href={`/admin/people/${ev.memberships?.id}`} className="font-bold text-forest underline underline-offset-4">{ev.memberships?.display_name}</Link>
                   {" · "}revision {ev.revision} · {formatDateTime(ev.submitted_at)}

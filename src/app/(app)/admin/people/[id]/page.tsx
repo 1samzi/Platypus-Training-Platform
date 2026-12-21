@@ -73,7 +73,7 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-4">
           <section className="card space-y-3" aria-labelledby="overall">
-            <h2 id="overall" className="text-xl font-black text-forest">
+            <h2 id="overall" className="text-base font-black text-ink">
               {p.percent === null ? "Unassigned" : `${p.percent}% of required lessons`}
             </h2>
             <ProgressBar value={p.percent ?? 0} label="Overall progress" />
@@ -82,7 +82,7 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
           {game && (
             <section className="card space-y-3" aria-labelledby="game-heading" data-testid="member-game">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 id="game-heading" className="text-xl font-black text-forest">XP and badges</h2>
+                <h2 id="game-heading" className="text-base font-black text-ink">XP and badges</h2>
                 <p className="text-sm text-muted">
                   <strong className="text-ink">{formatXp(game.xp)}</strong> · {earnedBadges(game).length} of {game.badges.length} badges ·
                   {" "}{game.streak}-day streak (best {game.best_streak})
@@ -97,7 +97,7 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
               <details key={e.id} className="card" open={!e.completed_at}>
                 <summary className="cursor-pointer list-none">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-lg font-black text-forest">{e.course_versions?.title} <span className="text-sm font-normal text-muted">v{e.course_versions?.number}{e.required ? "" : " · optional"}</span></span>
+                    <span className="text-base font-black text-ink">{e.course_versions?.title} <span className="text-sm font-normal text-muted">v{e.course_versions?.number}{e.required ? "" : " · optional"}</span></span>
                     <span className="flex gap-2 text-sm">
                       {e.completed_at ? <span className="badge bg-mint-soft text-mint-ink">Complete {formatDate(e.completed_at)}</span>
                         : isOverdue(e.due_at, e.completed_at) ? <span className="badge bg-terracotta-soft text-terracotta-ink">Overdue</span>
@@ -136,7 +136,7 @@ export default async function LearnerHistory({ params }: PageProps<"/admin/peopl
 
         <aside className="space-y-4">
           <section className="card space-y-3" aria-labelledby="paths-h">
-            <h2 id="paths-h" className="text-xl font-black text-forest">Paths and clearance</h2>
+            <h2 id="paths-h" className="text-base font-black text-ink">Paths and clearance</h2>
             {!paths?.length && <p className="text-muted">No paths assigned.</p>}
             <ul className="space-y-3">
               {paths?.map((pe) => {

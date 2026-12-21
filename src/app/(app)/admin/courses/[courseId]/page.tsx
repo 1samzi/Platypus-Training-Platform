@@ -75,7 +75,7 @@ export default async function CourseBuilder({ params, searchParams }: PageProps<
             key={v.id}
             href={`/admin/courses/${course.id}${v.id === "build" ? "" : `?view=${v.id}`}`}
             aria-current={view === v.id ? "page" : undefined}
-            className={`min-h-11 shrink-0 rounded-full px-4 py-2 font-bold ${view === v.id ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}
+            className={`min-h-11 shrink-0 rounded-lg px-4 py-2 font-bold ${view === v.id ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}
           >
             {v.label}
           </Link>
@@ -142,7 +142,7 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
     <div className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
       <aside className="space-y-6">
         <section className="card space-y-3" aria-labelledby="outline">
-          <h2 id="outline" className="text-xl font-black text-forest">Lessons</h2>
+          <h2 id="outline" className="text-base font-black text-ink">Lessons</h2>
           {list.length === 0 && <p className="text-muted">No lessons yet.</p>}
           <ol className="space-y-1">
             {list.map((l, i) => (
@@ -174,17 +174,17 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
         {editable ? (
           <>
             <section className="card space-y-3" aria-labelledby="publish">
-              <h2 id="publish" className="text-xl font-black text-forest">Publish</h2>
+              <h2 id="publish" className="text-base font-black text-ink">Publish</h2>
               <PublishPanel versionId={working.id} courseId={courseId} problems={problems} number={working.number} />
             </section>
             <section className="card space-y-3" aria-labelledby="settings">
-              <h2 id="settings" className="text-xl font-black text-forest">Course settings</h2>
+              <h2 id="settings" className="text-base font-black text-ink">Course settings</h2>
               <SettingsForm key={working.id} versionId={working.id} courseId={courseId} title={working.title} description={working.description} passMark={working.pass_mark} />
             </section>
           </>
         ) : (
           <section className="card space-y-3" aria-labelledby="locked">
-            <h2 id="locked" className="text-xl font-black text-forest">Version {working.number} is published</h2>
+            <h2 id="locked" className="text-base font-black text-ink">Version {working.number} is published</h2>
             <p className="text-sm text-muted">Published versions are locked so learners’ records stay accurate. Start a new draft to make changes.</p>
             {!hasDraft && (
               <form action={startDraft.bind(null, courseId)}>
@@ -195,12 +195,12 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
         )}
 
         <section className="card space-y-3" aria-labelledby="xp-heading">
-          <h2 id="xp-heading" className="text-xl font-black text-forest">XP reward</h2>
+          <h2 id="xp-heading" className="text-base font-black text-ink">XP reward</h2>
           <XpForm kind="course" action={saveCourseXp.bind(null, courseId)} current={xp} automatic={autoXp} />
         </section>
 
         <section className="card space-y-2" aria-labelledby="archive">
-          <h2 id="archive" className="text-xl font-black text-forest">{archived ? "Archived" : "Archive"}</h2>
+          <h2 id="archive" className="text-base font-black text-ink">{archived ? "Archived" : "Archive"}</h2>
           <p className="text-sm text-muted">
             {archived ? "Hidden from new assignments. Existing learners keep access." : "Stops new assignments. Existing learners keep their progress and access."}
           </p>
@@ -218,7 +218,7 @@ async function BuildView({ courseId, working, editable, hasDraft, selected, arch
         {current ? (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="lesson-editor" className="text-2xl font-black text-forest">{editable ? "Edit lesson" : current.title}</h2>
+              <h2 id="lesson-editor" className="text-lg font-black text-ink">{editable ? "Edit lesson" : current.title}</h2>
               <div className="flex gap-2">
                 <Link href={`/admin/courses/${courseId}/preview/${current.id}`} className="btn-secondary btn-sm">Preview as learner</Link>
                 {editable && (
@@ -297,7 +297,7 @@ async function AssignView({ courseId, published, archived }: { courseId: string;
   }));
   return (
     <section className="card max-w-2xl space-y-3" aria-labelledby="assign-heading">
-      <h2 id="assign-heading" className="text-2xl font-black text-forest">Assign version {published.number}</h2>
+      <h2 id="assign-heading" className="text-lg font-black text-ink">Assign version {published.number}</h2>
       <AssignForm courseId={courseId} members={options} />
     </section>
   );
@@ -334,7 +334,7 @@ async function ProgressView({ courseId }: { courseId: string }) {
           <details key={e.id} className="card">
             <summary className="cursor-pointer list-none space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-lg font-black text-forest">{e.memberships?.display_name}</span>
+                <span className="text-base font-black text-ink">{e.memberships?.display_name}</span>
                 <span className="flex flex-wrap gap-2 text-sm">
                   {e.completed_at ? (
                     <span className="badge bg-mint-soft text-mint-ink">Complete {formatDate(e.completed_at)}</span>

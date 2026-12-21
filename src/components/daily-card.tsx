@@ -7,11 +7,11 @@ export function DailyCard({ card, dayLabel = "Today" }: { card: Card | null; day
   return (
     <section aria-labelledby="daily-heading" className="card space-y-4 border-pink-soft bg-white" data-testid="daily-card">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="daily-heading" className="text-sm font-bold tracking-[0.2em] text-muted uppercase">
+        <h2 id="daily-heading" className="text-sm font-bold text-muted">
           {dayLabel}{card.theme && <> · {card.theme}</>}
         </h2>
       </div>
-      <blockquote className="font-display text-2xl leading-snug font-black text-forest sm:text-3xl">“{card.quote}”</blockquote>
+      <blockquote className="font-display text-xl leading-snug font-bold text-ink sm:text-2xl">“{card.quote}”</blockquote>
       {card.action && (
         <p className="rounded-xl bg-pink-soft px-4 py-3 text-ink">
           <strong className="text-forest">Try today:</strong> {card.action}

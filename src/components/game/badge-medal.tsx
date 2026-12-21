@@ -49,15 +49,15 @@ const ICON: Record<BadgeCode, React.ReactNode> = {
 };
 
 const TONE: Record<BadgeCode, string> = {
-  first_lesson: "from-pink to-[#e84f7e]",
-  spotless: "from-[#3aa76d] to-mint",
-  first_course: "from-forest to-forest-600",
-  streak_3: "from-[#e8892f] to-gold",
-  signed_off: "from-pink to-[#e84f7e]",
-  streak_7: "from-[#2b8fb3] to-[#5cc3d9]",
-  ahead: "from-forest to-forest-600",
-  xp_1000: "from-[#e8892f] to-gold",
-  field_ready: "from-[#3aa76d] to-mint",
+  first_lesson: "bg-pink-soft text-pink",
+  spotless: "bg-mint-soft text-mint-ink",
+  first_course: "bg-mint-soft text-forest",
+  streak_3: "bg-gold-soft text-gold-ink",
+  signed_off: "bg-pink-soft text-pink",
+  streak_7: "bg-slate-soft text-slate-ink",
+  ahead: "bg-slate-soft text-slate-ink",
+  xp_1000: "bg-gold-soft text-gold-ink",
+  field_ready: "bg-forest text-white",
 };
 
 export function BadgeMedal({ badge, size = "md" }: { badge: Pick<Badge, "code" | "earned_at">; size?: "sm" | "md" | "lg" }) {
@@ -67,10 +67,10 @@ export function BadgeMedal({ badge, size = "md" }: { badge: Pick<Badge, "code" |
   return (
     <span
       aria-hidden="true"
-      className={`relative flex ${box} shrink-0 items-center justify-center rounded-full ${
+      className={`relative flex ${box} shrink-0 items-center justify-center rounded-2xl ${
         earned
-          ? `bg-linear-to-br ${TONE[badge.code]} text-white shadow-[0_6px_16px_-6px_rgba(9,61,50,0.45)] ring-4 ring-white`
-          : "bg-line/70 text-muted/60 ring-4 ring-white"
+          ? TONE[badge.code]
+          : "bg-ivory text-muted/60"
       }`}
     >
       <svg viewBox="0 0 24 24" className={icon} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
@@ -98,7 +98,7 @@ export function BadgeGrid({ badges }: { badges: Badge[] }) {
         >
           <BadgeMedal badge={b} size="sm" />
           <span className="min-w-0">
-            <span className={`block font-extrabold leading-tight ${b.earned_at ? "text-forest" : "text-muted"}`}>{b.name}</span>
+            <span className={`block font-extrabold leading-tight ${b.earned_at ? "text-ink" : "text-muted"}`}>{b.name}</span>
             <span className="block text-xs text-muted">
               {b.earned_at ? `Earned ${formatDate(b.earned_at)}` : b.description}
             </span>

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { BrandWordmark } from "@/components/logo";
 import { Notice } from "@/components/form-status";
 import { noticeFor } from "@/lib/notices";
+import { Icon } from "@/components/shell/icons";
 import { ENTRANCES } from "./entrances";
 
 export const metadata: Metadata = { title: "Sign in" };
@@ -27,10 +28,10 @@ export default async function LoginChooser({ searchParams }: PageProps<"/login">
               href={`/login/${e.role}${nextQuery}`}
               className="card flex h-full flex-col gap-3 transition hover:border-forest hover:shadow-md"
             >
-              <span className={`flex h-28 items-end rounded-xl p-3 ${e.panel}`} aria-hidden="true">
-                <span className="text-4xl">{e.emoji}</span>
+              <span className={`flex h-28 items-center justify-center rounded-xl ${e.panel}`} aria-hidden="true">
+                <span className={`flex h-12 w-12 items-center justify-center rounded-xl text-white ${e.tile}`}><Icon name={e.icon} /></span>
               </span>
-              <span className="font-display text-2xl font-black text-forest">{e.title}</span>
+              <span className="font-display text-lg font-black text-ink">{e.title}</span>
               <span className="text-muted">{e.blurb}</span>
               <span className="mt-auto font-bold text-forest">Sign in →</span>
             </Link>

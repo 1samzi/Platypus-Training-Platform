@@ -127,7 +127,7 @@ export function LessonView(props: {
         › <span>{props.courseTitle}</span>
       </nav>
       <header className="space-y-2">
-        <h1 className="text-3xl leading-tight font-black text-forest sm:text-5xl">{lesson.title}</h1>
+        <h1 className="text-2xl leading-tight font-black text-ink sm:text-3xl">{lesson.title}</h1>
         <p className="flex flex-wrap gap-3 text-muted">
           <span>{lesson.minutes} min</span>
           <span>{lesson.required ? "Required" : "Optional"}</span>
@@ -145,7 +145,7 @@ export function LessonView(props: {
             </article>
           ) : (
             <section className="card space-y-3" aria-labelledby="lesson-files-main">
-              <h2 id="lesson-files-main" className="text-xl font-black text-forest">Lesson material</h2>
+              <h2 id="lesson-files-main" className="text-base font-black text-ink">Lesson material</h2>
               <FileList files={files} />
             </section>
           )}
@@ -282,7 +282,7 @@ export function LessonView(props: {
 
         <aside aria-label="Lesson playlist" className="card h-fit lg:sticky lg:top-6">
           <div className="mb-3 flex items-baseline justify-between gap-2">
-            <h2 className="text-xl font-black text-forest">Lesson playlist</h2>
+            <h2 className="text-base font-black text-ink">Lesson playlist</h2>
             <span className="text-sm text-muted">
               {props.playlist.filter((p) => p.state === "complete").length} of {props.playlist.length} complete
             </span>

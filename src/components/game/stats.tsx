@@ -1,6 +1,7 @@
+import Link from "next/link";
 import type { Game } from "@/lib/game";
 
-type Tile = { label: string; value: React.ReactNode; suffix?: string; icon: React.ReactNode; tone: string; testid: string };
+type Tile = { label: string; value: React.ReactNode; suffix?: string; icon: React.ReactNode; tone: string; testid: string; href: string };
 
 const I = {
   bolt: <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z" />,
@@ -12,23 +13,32 @@ const I = {
 /** The four headline numbers: XP, courses, streak and overall progress. */
 export function StatTiles({ game, percent }: { game: Game | null; percent: number | null }) {
   const tiles: Tile[] = [
-    { label: "Total XP", value: (game?.xp ?? 0).toLocaleString("en-CA"), icon: I.bolt, tone: "text-gold", testid: "stat-xp" },
-    { label: "Courses complete", value: game?.courses_cleared ?? 0, suffix: `/${game?.courses_total ?? 0}`, icon: I.check, tone: "text-mint-ink", testid: "stat-courses" },
-    { label: "Training streak", value: `${game?.streak ?? 0} ${game?.streak === 1 ? "day" : "days"}`, icon: I.flame, tone: "text-pink", testid: "stat-streak" },
-    { label: "Training progress", value: `${percent ?? 0}%`, icon: I.ribbon, tone: "text-forest", testid: "stat-progress" },
+    { label: "Total XP", value: (game?.xp ?? 0).toLocaleString("en-CA"), icon: I.bolt, tone: "bg-gold-soft text-gold-ink", testid: "stat-xp", href: "/progress#badges" },
+    { label: "Courses complete", value: game?.courses_cleared ?? 0, suffix: `/${game?.courses_total ?? 0}`, icon: I.check, tone: "bg-forest text-white", testid: "stat-courses", href: "/training" },
+    { label: "Training streak", value: `${game?.streak ?? 0} ${game?.streak === 1 ? "day" : "days"}`, icon: I.flame, tone: "bg-pink-soft text-pink", testid: "stat-streak", href: "/progress" },
+    { label: "Training progress", value: `${percent ?? 0}%`, icon: I.ribbon, tone: "bg-slate-soft text-slate-ink", testid: "stat-progress", href: "/progress" },
   ];
   return (
     <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Your stats">
       {tiles.map((t) => (
-        <li key={t.label} className="card p-4 sm:p-5" data-testid={t.testid}>
-          <div className="flex items-start justify-between gap-2">
-            <span className="text-sm font-bold text-muted">{t.label}</span>
-            <svg viewBox="0 0 24 24" className={`h-5 w-5 shrink-0 ${t.tone}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{t.icon}</svg>
-          </div>
-          <p className="mt-2 font-display text-3xl font-black text-ink tabular-nums sm:text-4xl">
-            {t.value}
-            {t.suffix && <span className="text-xl font-bold text-muted sm:text-2xl">{t.suffix}</span>}
-          </p>
+        <li key={t.label} data-testid={t.testid}>
+          <Link href={t.href} className="card group flex h-full flex-col p-4 transition-colors hover:border-forest sm:p-4">
+            <span className="flex items-center gap-3">
+              <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${t.tone}`} aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">{t.icon}</svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block font-display text-lg leading-6 font-black text-ink tabular-nums">
+                  {t.value}
+                  {t.suffix && <span className="font-medium text-muted">{t.suffix}</span>}
+                </span>
+                <span className="block text-xs text-muted sm:text-sm">{t.label}</span>
+              </span>
+            </span>
+            <span className="mt-3 hidden items-center justify-between border-t border-dashed border-line pt-3 text-sm text-muted group-hover:text-forest sm:flex">
+              View details <span aria-hidden="true">→</span>
+            </span>
+          </Link>
         </li>
       ))}
     </ul>
@@ -39,12 +49,12 @@ export function StatTiles({ game, percent }: { game: Game | null; percent: numbe
 export function GameChips({ game }: { game: { xp: number; streak: number } }) {
   return (
     <span className="flex items-center gap-2" data-testid="game-chips">
-      <span className="chip bg-pink-soft text-forest" title="Training streak">
+      <span className="chip bg-pink-soft text-ink" title="Training streak">
         <svg viewBox="0 0 24 24" className="h-4 w-4 text-pink" fill="currentColor" aria-hidden="true">{I.flame}</svg>
         {game.streak}d<span className="sr-only"> training streak</span>
       </span>
-      <span className="chip bg-forest text-white" title="Total XP">
-        <svg viewBox="0 0 24 24" className="h-4 w-4 text-gold" fill="currentColor" aria-hidden="true">{I.bolt}</svg>
+      <span className="chip bg-gold-soft text-gold-ink" title="Total XP">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">{I.bolt}</svg>
         {game.xp.toLocaleString("en-CA")} XP
       </span>
     </span>

@@ -44,7 +44,7 @@ export default async function Paths() {
             return (
               <Link key={p.id} href={`/admin/paths/${p.id}`} className="card flex flex-wrap items-center justify-between gap-3 hover:border-forest">
                 <span>
-                  <span className="block text-xl font-black text-forest">{p.title}</span>
+                  <span className="block text-base font-black text-ink">{p.title}</span>
                   <span className="mt-1 flex flex-wrap gap-2 text-sm">
                     {p.archived_at ? (
                       <span className="badge bg-line text-muted">Archived</span>

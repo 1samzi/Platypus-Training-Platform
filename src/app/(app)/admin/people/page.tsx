@@ -80,7 +80,7 @@ export default async function PeoplePage() {
 
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
         <section className="card space-y-4" aria-labelledby="invite-heading">
-          <h2 id="invite-heading" className="text-2xl font-black text-forest">Invite a person</h2>
+          <h2 id="invite-heading" className="text-lg font-black text-ink">Invite a person</h2>
           <p className="text-muted">
             Each invitation is for one person, works once and expires after 7 days. Creating a new one for the same
             email cancels the old link.
@@ -88,7 +88,7 @@ export default async function PeoplePage() {
           <InviteForm cohorts={cohortList} />
         </section>
         <section className="card space-y-4" aria-labelledby="cohort-heading">
-          <h2 id="cohort-heading" className="text-2xl font-black text-forest">Cohorts</h2>
+          <h2 id="cohort-heading" className="text-lg font-black text-ink">Cohorts</h2>
           {cohortList.length ? (
             <ul className="flex flex-wrap gap-2">
               {cohortList.map((c) => (
@@ -103,7 +103,7 @@ export default async function PeoplePage() {
       </div>
 
       <section className="card mt-6 space-y-4" aria-labelledby="pending-heading">
-        <h2 id="pending-heading" className="text-2xl font-black text-forest">Pending invitations</h2>
+        <h2 id="pending-heading" className="text-lg font-black text-ink">Pending invitations</h2>
         {invites.data?.length ? (
           <ul className="divide-y divide-line">
             {invites.data.map((inv) => {
@@ -133,7 +133,7 @@ export default async function PeoplePage() {
       </section>
 
       <section className="card mt-6 space-y-4" aria-labelledby="team-heading">
-        <h2 id="team-heading" className="text-2xl font-black text-forest">Team</h2>
+        <h2 id="team-heading" className="text-lg font-black text-ink">Team</h2>
         {members.data?.length ? (
           <ul className="divide-y divide-line">
             {members.data.map((m) => {

@@ -51,7 +51,7 @@ export default async function LeaderboardPage({ searchParams }: PageProps<"/lead
         <EmptyState title="Nobody here yet">No active learners are in {board.cohort.label}.</EmptyState>
       ) : (
         <section className="card" aria-labelledby="board-title">
-          <h2 id="board-title" className="mb-4 text-2xl font-black text-forest">{board.cohort.label}</h2>
+          <h2 id="board-title" className="mb-4 text-lg font-black text-ink">{board.cohort.label}</h2>
           <LeaderboardList rows={board.rows} linkMembers={admin} />
           <p className="mt-4 text-sm text-muted">Ranked by XP, then badges. Shows name, role, XP, badges and streak only.</p>
         </section>

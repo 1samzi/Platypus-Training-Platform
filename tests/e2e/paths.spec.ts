@@ -129,7 +129,7 @@ test("M3: prerequisite lock, practical revision and approval, clearance, dashboa
   // ---- Dashboard filter and CSV reconcile ----
   await admin.goto("/admin?role=sales&status=cleared");
   await expect(admin.getByTestId(`report-${repName}`)).toContainText("Field ready");
-  const visible = await admin.locator("tbody tr").count();
+  const visible = await admin.locator("tr[data-testid^='report-']").count();
   const download = admin.waitForEvent("download");
   await admin.getByRole("link", { name: /Export CSV/ }).click();
   const file = await (await download).path();
@@ -140,7 +140,7 @@ test("M3: prerequisite lock, practical revision and approval, clearance, dashboa
   expect(csv).toContain("Field ready");
 
   // Learner history shows both revisions and the clearance.
-  await admin.getByRole("link", { name: repName }).click();
+  await admin.getByTestId(`report-${repName}`).getByRole("link", { name: repName }).click();
   await admin.locator("details", { hasText: practical }).locator("summary").click();
   await expect(admin.getByText(/Sign-off rev 1: revision requested/)).toBeVisible();
   await expect(admin.getByText(/Sign-off rev 2: approved/)).toBeVisible();

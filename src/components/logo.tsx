@@ -15,8 +15,8 @@ const WORDMARKS: Record<"script" | "horizontal", Record<"light" | "dark", Static
 };
 
 /**
- * `tone="light"` is for the forest navigation (ivory + pink); `tone="dark"` is for ivory
- * pages (forest + pink). Size it with a height class; width follows the artwork.
+ * `tone="dark"` (green + pink artwork) is for light surfaces, which is every page now;
+ * `tone="light"` stays available for dark backgrounds. Size it with a height class; width follows the artwork.
  */
 export function BrandWordmark({
   variant = "script",
@@ -32,17 +32,12 @@ export function BrandWordmark({
   return <Image src={WORDMARKS[variant][tone]} alt="Platypus Academy" className={className} priority={priority} />;
 }
 
-/** Desktop rail: script wordmark with the company line. */
+/** Desktop side menu: the script wordmark (the company line is in the top bar). */
 export function Lockup() {
-  return (
-    <span className="flex flex-col items-start gap-3">
-      <BrandWordmark tone="light" className="h-auto w-60" priority />
-      <span className="text-sm leading-5 text-white/90">Internal training by Platypus Window Wash</span>
-    </span>
-  );
+  return <BrandWordmark tone="dark" className="h-auto w-44" priority />;
 }
 
 /** Top bar: the one-line wordmark (no mascot, owner request). */
 export function Wordmark({ tone = "dark" }: { tone?: "light" | "dark" }) {
-  return <BrandWordmark variant="horizontal" tone={tone} className="h-4 w-auto sm:h-5" priority />;
+  return <BrandWordmark variant="horizontal" tone={tone} className="h-auto w-36 max-w-full sm:w-44" priority />;
 }

@@ -16,7 +16,7 @@ export function RichText({ text }: { text: string }) {
           );
         }
         if (block.startsWith("## ")) {
-          return <h3 key={i} className="text-xl font-black text-forest">{block.slice(3)}</h3>;
+          return <h3 key={i} className="text-base font-black text-ink">{block.slice(3)}</h3>;
         }
         return (
           <p key={i}>

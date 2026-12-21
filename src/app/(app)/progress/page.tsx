@@ -46,7 +46,7 @@ export default async function Progress() {
       {game && (
         <section id="badges" className="card mb-6 scroll-mt-24 space-y-4" aria-labelledby="badges-title">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="badges-title" className="text-2xl font-black text-forest">Badges</h2>
+            <h2 id="badges-title" className="text-lg font-black text-ink">Badges</h2>
             <p className="text-muted">
               <strong className="text-ink">{formatXp(game.xp)}</strong> · {earnedBadges(game).length} of {game.badges.length} badges ·
               best streak {game.best_streak} {game.best_streak === 1 ? "day" : "days"}
@@ -62,7 +62,7 @@ export default async function Progress() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="card space-y-4 lg:col-span-2" aria-labelledby="overall">
-            <h2 id="overall" className="text-2xl font-black text-forest">
+            <h2 id="overall" className="text-lg font-black text-ink">
               {overall.percent === null ? "No required lessons" : `${overall.percent}% of required lessons complete`}
             </h2>
             <ProgressBar value={overall.percent ?? 0} label="Overall progress" />
@@ -71,7 +71,7 @@ export default async function Progress() {
 
           {clearing.length > 0 && (
             <section className="card space-y-3 lg:col-span-2" aria-labelledby="clearance">
-              <h2 id="clearance" className="text-xl font-black text-forest">Field clearance</h2>
+              <h2 id="clearance" className="text-base font-black text-ink">Field clearance</h2>
               <ul className="space-y-3">
                 {clearing.map((p) => {
                   const active = clearances.find((c) => c.path_enrollment_id === p.id && !c.revoked_at);
@@ -100,7 +100,7 @@ export default async function Progress() {
 
           {feedback.length > 0 && (
             <section className="card space-y-3 lg:col-span-2" aria-labelledby="feedback">
-              <h2 id="feedback" className="text-xl font-black text-forest">Feedback from your reviewer</h2>
+              <h2 id="feedback" className="text-base font-black text-ink">Feedback from your reviewer</h2>
               <ul className="divide-y divide-line">
                 {feedback.map(({ r, ev }) => (
                   <li key={r.id} className="py-3">
@@ -116,7 +116,7 @@ export default async function Progress() {
           )}
 
           <section className="card space-y-3" aria-labelledby="remaining">
-            <h2 id="remaining" className="text-xl font-black text-forest">Still to do</h2>
+            <h2 id="remaining" className="text-base font-black text-ink">Still to do</h2>
             {remaining.length === 0 ? (
               <p className="text-muted">Nothing required is left.</p>
             ) : (
@@ -138,7 +138,7 @@ export default async function Progress() {
           </section>
 
           <section className="card space-y-3" aria-labelledby="attempts">
-            <h2 id="attempts" className="text-xl font-black text-forest">Quiz attempts</h2>
+            <h2 id="attempts" className="text-base font-black text-ink">Quiz attempts</h2>
             {attempts?.length ? (
               <ul className="divide-y divide-line">
                 {attempts.map((a) => (

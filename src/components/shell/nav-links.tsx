@@ -13,19 +13,19 @@ function isActive(pathname: string, href: string) {
 export function RailLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-1">
       {items.map((item) => {
         const active = isActive(pathname, item.href);
         return (
-          <li key={item.href}>
+          <li key={item.href} className={item.divider ? "mt-3 border-t border-line pt-3" : undefined}>
             <Link
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-12 items-center gap-3 rounded-xl px-4 font-bold transition-colors ${
-                active ? "bg-pink text-white" : "text-white/90 hover:bg-forest-700 hover:text-white"
+              className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.9375rem] transition-colors ${
+                active ? "bg-mint-soft font-bold text-forest" : "font-medium text-muted hover:bg-ivory hover:text-ink"
               }`}
             >
-              <Icon name={item.icon} />
+              <Icon name={item.icon} className="h-5 w-5" />
               {item.label}
             </Link>
           </li>
@@ -47,10 +47,10 @@ export function BottomLinks({ items }: { items: NavItem[] }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-bold ${
-                active ? "text-pink-light" : "text-white/85"
+                active ? "text-forest" : "text-muted"
               }`}
             >
-              <span className={`rounded-full px-3 py-1 ${active ? "bg-forest-600" : ""}`}>
+              <span className={`rounded-full px-3 py-1 ${active ? "bg-mint-soft" : ""}`}>
                 <Icon name={item.icon} className="h-6 w-6" />
               </span>
               {item.label}

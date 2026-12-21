@@ -60,7 +60,7 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
 
       <section aria-labelledby="preview-heading" className="mb-8 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 id="preview-heading" className="text-2xl font-black text-forest">
+          <h2 id="preview-heading" className="text-lg font-black text-ink">
             Preview · {date === today ? "today" : formatDate(`${date}T18:00:00Z`)}
           </h2>
           <PreviewDate date={date} today={today} />
@@ -87,7 +87,7 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <section aria-labelledby="rotation-heading">
-            <h2 id="rotation-heading" className="mb-3 text-2xl font-black text-forest">Rotation ({rotation.length})</h2>
+            <h2 id="rotation-heading" className="mb-3 text-lg font-black text-ink">Rotation ({rotation.length})</h2>
             {rotation.length ? (
               <ul className="card divide-y divide-line p-0 sm:p-0">{rotation.map((e) => <EntryRow key={e.id} e={e} />)}</ul>
             ) : (
@@ -95,7 +95,7 @@ export default async function AdminDaily({ searchParams }: PageProps<"/admin/dai
             )}
           </section>
           <section aria-labelledby="dated-heading">
-            <h2 id="dated-heading" className="mb-3 text-2xl font-black text-forest">Dated cards ({dated.length})</h2>
+            <h2 id="dated-heading" className="mb-3 text-lg font-black text-ink">Dated cards ({dated.length})</h2>
             {dated.length ? (
               <ul className="card divide-y divide-line p-0 sm:p-0">{dated.map((e) => <EntryRow key={e.id} e={e} />)}</ul>
             ) : (

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/shell/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -17,8 +18,8 @@ export default async function LessonPage({ params }: PageProps<"/lesson/[id]">) 
   if (data.locked) {
     return (
       <div className="mx-auto max-w-xl space-y-4 py-10 text-center">
-        <p className="text-5xl" aria-hidden="true">🔒</p>
-        <h1 className="text-3xl font-black text-forest">This lesson is locked</h1>
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-soft text-slate-ink"><Icon name="lock" className="h-8 w-8" /></span>
+        <h1 className="text-2xl font-black text-ink">This lesson is locked</h1>
         <p className="text-lg">
           {data.courseTitle} unlocks after you finish {data.blockedBy.map((t) => `“${t}”`).join(" and ")}.
         </p>

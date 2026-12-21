@@ -64,7 +64,7 @@ export default async function PathBuilder({ params, searchParams }: PageProps<"/
             key={v}
             href={`/admin/paths/${path.id}${v === "build" ? "" : "?view=assign"}`}
             aria-current={view === v ? "page" : undefined}
-            className={`min-h-11 rounded-full px-4 py-2 font-bold ${view === v ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}
+            className={`min-h-11 rounded-lg px-4 py-2 font-bold ${view === v ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}
           >
             {v === "build" ? "Build" : "Assign"}
           </Link>
@@ -108,7 +108,7 @@ async function BuildView({ pathId, working, editable, hasDraft, archived, xp }: 
   return (
     <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="card space-y-4" aria-labelledby="courses-heading">
-        <h2 id="courses-heading" className="text-2xl font-black text-forest">Courses in this path</h2>
+        <h2 id="courses-heading" className="text-lg font-black text-ink">Courses in this path</h2>
         {items.length === 0 && <p className="text-muted">No courses yet.</p>}
         <ol className="space-y-3">
           {items.map((it, i) => {
@@ -117,7 +117,7 @@ async function BuildView({ pathId, working, editable, hasDraft, archived, xp }: 
               <li key={it.id} className="rounded-2xl border border-line bg-white p-4" data-testid={`path-item-${it.courses?.title}`}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="text-lg font-black text-forest">{i + 1}. {it.courses?.title}</p>
+                    <p className="text-base font-black text-ink">{i + 1}. {it.courses?.title}</p>
                     <p className="text-sm text-muted">
                       {it.required ? "Required" : "Optional"}
                       {it.course_versions && ` · course v${it.course_versions.number}`}
@@ -165,17 +165,17 @@ async function BuildView({ pathId, working, editable, hasDraft, archived, xp }: 
         {editable ? (
           <>
             <section className="card space-y-3" aria-labelledby="publish-path">
-              <h2 id="publish-path" className="text-xl font-black text-forest">Publish</h2>
+              <h2 id="publish-path" className="text-base font-black text-ink">Publish</h2>
               <PublishPathPanel versionId={working.id} pathId={pathId} problems={(problems.data as string[] | null) ?? []} number={working.number} />
             </section>
             <section className="card space-y-3" aria-labelledby="path-settings">
-              <h2 id="path-settings" className="text-xl font-black text-forest">Path settings</h2>
+              <h2 id="path-settings" className="text-base font-black text-ink">Path settings</h2>
               <PathSettingsForm key={working.id} versionId={working.id} pathId={pathId} title={working.title} description={working.description} grantsClearance={working.grants_clearance} />
             </section>
           </>
         ) : (
           <section className="card space-y-3" aria-labelledby="path-locked">
-            <h2 id="path-locked" className="text-xl font-black text-forest">Version {working.number} is published</h2>
+            <h2 id="path-locked" className="text-base font-black text-ink">Version {working.number} is published</h2>
             <p className="text-sm text-muted">Published paths are locked. Start a new draft to change the course list or rules.</p>
             {!hasDraft && (
               <form action={startPathDraft.bind(null, pathId)}>
@@ -185,12 +185,12 @@ async function BuildView({ pathId, working, editable, hasDraft, archived, xp }: 
           </section>
         )}
         <section className="card space-y-3" aria-labelledby="xp-heading">
-          <h2 id="xp-heading" className="text-xl font-black text-forest">XP reward</h2>
+          <h2 id="xp-heading" className="text-base font-black text-ink">XP reward</h2>
           <XpForm kind="path" action={savePathXp.bind(null, pathId)} current={xp} automatic={250} />
         </section>
 
         <section className="card space-y-2" aria-labelledby="archive-path">
-          <h2 id="archive-path" className="text-xl font-black text-forest">{archived ? "Archived" : "Archive"}</h2>
+          <h2 id="archive-path" className="text-base font-black text-ink">{archived ? "Archived" : "Archive"}</h2>
           <p className="text-sm text-muted">{archived ? "Hidden from new assignments." : "Stops new assignments. People already assigned keep going."}</p>
           <form action={setPathArchived.bind(null, pathId, !archived)}>
             {archived ? (
@@ -228,7 +228,7 @@ async function AssignView({ pathId, published, archived }: { pathId: string; pub
   const assigned = new Set((enrolled ?? []).map((e) => e.membership_id));
   return (
     <section className="card max-w-2xl space-y-3" aria-labelledby="assign-path-heading">
-      <h2 id="assign-path-heading" className="text-2xl font-black text-forest">Assign version {published.number}</h2>
+      <h2 id="assign-path-heading" className="text-lg font-black text-ink">Assign version {published.number}</h2>
       <AssignPathForm
         pathId={pathId}
         cohorts={cohorts ?? []}

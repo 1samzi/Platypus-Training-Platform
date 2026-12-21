@@ -39,6 +39,19 @@ const PATHS: Record<NavIcon, React.ReactNode> = {
       <path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8" />
     </>
   ),
+  door: <path d="M6 20.5V4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v16M4 20.5h16M14.5 12.5h.01" />,
+  window: (
+    <>
+      <rect x="4.5" y="3.5" width="15" height="17" rx="1.5" />
+      <path d="M12 3.5v17M4.5 12h15" />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </>
+  ),
   more: (
     <>
       <circle cx="5" cy="12" r="1.6" />

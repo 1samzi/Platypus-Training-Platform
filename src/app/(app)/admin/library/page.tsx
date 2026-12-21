@@ -42,7 +42,7 @@ export default async function AdminLibrary({ searchParams }: PageProps<"/admin/l
                   key={s}
                   href={`/admin/library?status=${s}`}
                   aria-current={s === tab ? "page" : undefined}
-                  className={`rounded-full px-4 py-2 text-sm font-bold ${s === tab ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}
+                  className={`rounded-lg px-4 py-2 text-sm font-bold ${s === tab ? "bg-forest text-white" : "bg-white text-forest ring-1 ring-line"}`}
                 >
                   {TAB_LABEL[s]} ({counts[s]})
                 </Link>
@@ -81,7 +81,7 @@ export default async function AdminLibrary({ searchParams }: PageProps<"/admin/l
         </section>
 
         <aside className="card h-fit space-y-3" aria-labelledby="shelves-heading">
-          <h2 id="shelves-heading" className="text-xl font-black text-forest">Shelves</h2>
+          <h2 id="shelves-heading" className="text-base font-black text-ink">Shelves</h2>
           <ul className="divide-y divide-line">
             {shelves.map((s) => (
               <ShelfRow key={s.id} shelf={s} count={resources.filter((r) => r.shelf_id === s.id).length} />

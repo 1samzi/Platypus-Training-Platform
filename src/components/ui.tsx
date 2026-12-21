@@ -3,9 +3,9 @@ import { Notice } from "./form-status";
 
 export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: React.ReactNode }) {
   return (
-    <header className="mb-8 space-y-2">
-      {eyebrow && <p className="text-sm font-bold tracking-[0.2em] text-muted uppercase">{eyebrow}</p>}
-      <h1 className="text-4xl leading-tight font-black text-forest sm:text-5xl">{title}</h1>
+    <header className="mb-6 space-y-1">
+      {eyebrow && <p className="text-sm font-bold text-muted">{eyebrow}</p>}
+      <h1 className="text-2xl leading-tight font-black text-ink sm:text-3xl">{title}</h1>
       {children}
     </header>
   );
@@ -13,8 +13,8 @@ export function PageHeader({ eyebrow, title, children }: { eyebrow?: string; tit
 
 export function EmptyState({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-line bg-white/60 p-6 text-center sm:p-8">
-      <p className="font-display text-xl font-black text-forest">{title}</p>
+    <div className="rounded-2xl border border-dashed border-line bg-white/60 p-6 text-center sm:p-8">
+      <p className="font-display text-base font-black text-ink">{title}</p>
       <div className="mx-auto mt-2 max-w-prose text-muted">{children}</div>
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -24,7 +24,7 @@ export function EmptyState({ title, children, action }: { title: string; childre
 export function ProgressBar({ value, label }: { value: number; label: string }) {
   const pct = Math.max(0, Math.min(100, Math.floor(value)));
   return (
-    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-3 w-full overflow-hidden rounded-full bg-line">
+    <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-2 w-full overflow-hidden rounded-full bg-line">
       <div className="h-full rounded-full bg-mint" style={{ width: `${pct}%` }} />
     </div>
   );

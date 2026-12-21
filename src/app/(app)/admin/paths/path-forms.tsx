@@ -9,7 +9,7 @@ export function CreatePathForm() {
   const [state, action] = useActionState(createPath, null);
   return (
     <form action={action} className="card space-y-4" aria-labelledby="new-path">
-      <h2 id="new-path" className="text-xl font-black text-forest">New path</h2>
+      <h2 id="new-path" className="text-base font-black text-ink">New path</h2>
       <div>
         <label htmlFor="path-title" className="field-label">Path title</label>
         <input id="path-title" name="title" required maxLength={120} className="field-input" placeholder="e.g. Sales onboarding" />

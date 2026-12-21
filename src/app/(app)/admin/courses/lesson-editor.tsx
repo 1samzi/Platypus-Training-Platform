@@ -179,7 +179,7 @@ export function LessonEditor(props: { lessonId: string; updatedAt: string; field
 
       <section aria-labelledby="quiz-heading" className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 id="quiz-heading" className="text-xl font-black text-forest">Quiz ({questions.length})</h3>
+          <h3 id="quiz-heading" className="text-base font-black text-ink">Quiz ({questions.length})</h3>
           <button type="button" className="btn-secondary btn-sm" onClick={() => change({ questions: [...latest.current.questions, blankQuestion()] })} disabled={questions.length >= 20}>
             Add question
           </button>

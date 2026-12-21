@@ -5,6 +5,7 @@ import { getMyClearances, getMyEnrollments, getMyLocks, getMyPaths, lockMessage,
 import { isOverdue, progressOf } from "@/lib/progress";
 import { formatDate } from "@/lib/dates";
 import { EmptyState, PageHeader, ProgressBar } from "@/components/ui";
+import { Icon } from "@/components/shell/icons";
 import { lessonState, StatusDot } from "@/components/lesson-status";
 
 export const metadata: Metadata = { title: "Training" };
@@ -18,8 +19,8 @@ function CourseCard({ e, optional, blockedBy }: { e: MyEnrollment; optional: boo
       <summary className="flex cursor-pointer list-none flex-col gap-2 p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h3 className="flex items-center gap-2 text-xl font-black text-forest">
-              {locked && <span aria-hidden="true">🔒</span>}
+            <h3 className="flex items-center gap-2 text-base font-black text-ink">
+              {locked && <Icon name="lock" className="h-5 w-5 shrink-0 text-muted" />}
               {e.course_versions?.title}
             </h3>
             <p className="mt-1 flex flex-wrap gap-2 text-sm">
@@ -112,7 +113,7 @@ export default async function Training() {
             <section key={p.id} aria-labelledby={`path-${p.id}`} className="card space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 id={`path-${p.id}`} className="text-2xl font-black text-forest">{p.path_versions?.title}</h2>
+                  <h2 id={`path-${p.id}`} className="text-lg font-black text-ink">{p.path_versions?.title}</h2>
                   <p className="mt-1 flex flex-wrap gap-2 text-sm text-muted">
                     <span>{items.length} courses · about {minutes} min</span>
                     {p.due_at && !p.completed_at && <span>· due {formatDate(p.due_at)}</span>}
@@ -138,7 +139,7 @@ export default async function Training() {
         })}
         {loose.length > 0 && (
           <section aria-labelledby="other-courses" className="card space-y-3">
-            <h2 id="other-courses" className="text-2xl font-black text-forest">{paths.length ? "Other courses" : "Courses"}</h2>
+            <h2 id="other-courses" className="text-lg font-black text-ink">{paths.length ? "Other courses" : "Courses"}</h2>
             {loose.map((e) => (
               <CourseCard key={e.id} e={e} optional={!e.required} blockedBy={locks.get(e.id)} />
             ))}

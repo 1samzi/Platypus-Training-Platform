@@ -7,7 +7,7 @@ export function SaveButton({ id, saved, title }: { id: string; saved: boolean; t
   return (
     <form action={toggleSaved.bind(null, id, !saved)}>
       <SubmitButton
-        className={saved ? "btn-secondary btn-sm" : "btn-primary btn-sm"}
+        className="btn-secondary btn-sm"
         pendingText={saved ? "Removing…" : "Saving…"}
       >
         <span aria-hidden="true">{saved ? "★" : "☆"}</span>
@@ -32,7 +32,7 @@ export function ResourceCard({ r, saved }: { r: Resource; saved: boolean }) {
   return (
     <li className="card flex flex-col gap-3 p-4 sm:p-5" data-testid={`resource-${r.title}`}>
       <Link href={`/library/${r.id}`} className="group space-y-2">
-        <span className="block font-display text-lg leading-snug font-black text-forest group-hover:underline">
+        <span className="block font-display text-base leading-snug font-black text-ink group-hover:underline">
           {r.title}
         </span>
         <ResourceMeta r={r} />

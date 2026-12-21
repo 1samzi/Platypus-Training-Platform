@@ -23,7 +23,7 @@ export default async function ResourcePage({ params }: PageProps<"/library/[id]"
     <article className="mx-auto max-w-3xl space-y-6">
       <Link href="/library" className="text-sm font-bold text-forest underline underline-offset-4">← Library</Link>
       <header className="space-y-3">
-        <h1 className="text-4xl leading-tight font-black text-forest sm:text-5xl">{r.title}</h1>
+        <h1 className="text-2xl leading-tight font-black text-ink sm:text-3xl">{r.title}</h1>
         <ResourceMeta r={r} />
         <SaveButton id={r.id} saved={saved.has(r.id)} title={r.title} />
       </header>

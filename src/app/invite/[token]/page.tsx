@@ -19,7 +19,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
       {invite ? (
         <div className="card space-y-5">
           <div>
-            <h1 className="text-3xl font-black text-forest">Welcome, {invite.displayName.split(" ")[0]}.</h1>
+            <h1 className="text-2xl font-black text-ink">Welcome, {invite.displayName.split(" ")[0]}.</h1>
             <p className="mt-2 text-muted">
               You have been invited as <strong className="text-ink">{ROLE_LABEL[invite.role]}</strong> using{" "}
               <strong className="text-ink">{invite.email}</strong>. Choose a password to finish setting up your account.
@@ -32,7 +32,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
         </div>
       ) : (
         <div className="card space-y-4">
-          <h1 className="text-2xl font-black text-forest">This invitation can’t be used</h1>
+          <h1 className="text-lg font-black text-ink">This invitation can’t be used</h1>
           <p className="text-muted">
             It may have expired, been replaced by a newer invitation, been revoked or already used. Ask your
             Platypus admin to send a new one.

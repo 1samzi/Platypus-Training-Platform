@@ -1,36 +1,40 @@
 @import "tailwindcss";
 
-/* Platypus Academy design tokens (DECISIONS.md D-001, D-027: pink from the logo for actions). */
+/* Platypus Academy design tokens (DECISIONS.md D-048: calmer teal-green, soft rose, cool light canvas). */
 @theme {
-  --color-forest: #093d32;
-  --color-forest-700: #0f4c3f;
-  --color-forest-600: #1a5c4d;
-  --color-ivory: #fcf8f2;
-  /* Action pink: a deeper shade of the logo pink (#e84f7e) so white text passes AA (4.8:1). */
-  --color-pink: #cf3468;
-  --color-pink-hover: #b9285a;
-  --color-pink-soft: #fbd3df;
-  /* Pink for text and marks on the forest navigation (5.5:1 on forest). */
-  --color-pink-light: #f48fb1;
-  --color-mint: #74c98a;
-  --color-mint-soft: #e3f4e8;
-  --color-mint-ink: #1e6b3a;
-  --color-terracotta: #c8553d;
-  --color-terracotta-soft: #f7e1db;
-  --color-terracotta-ink: #9a3a26;
-  --color-slate-soft: #e3ecf5;
-  --color-slate-ink: #2f4a66;
-  --color-ink: #1f2a27;
-  --color-muted: #55635e;
-  --color-line: #e7e1d6;
-  /* M6 game view: page canvas (a touch deeper than ivory so white cards lift), XP gold. */
-  --color-canvas: #f5f0e8;
-  --color-gold: #f2b134;
-  --color-gold-soft: #fdf1d6;
-  --color-gold-ink: #7a5208;
+  --color-forest: #2a766a;
+  --color-forest-700: #22645a;
+  --color-forest-600: #3d8a7d;
+  --color-ivory: #f6f9f8;
+  /* Action pink: a quieter rose from the logo pink. White text passes AA. */
+  --color-pink: #b8446b;
+  --color-pink-hover: #a0385b;
+  --color-pink-soft: #f9e7ed;
+  --color-pink-light: #e79ab4;
+  --color-mint: #4fa38f;
+  --color-mint-soft: #e5f3ef;
+  --color-mint-ink: #24695a;
+  --color-terracotta: #cf6a52;
+  --color-terracotta-soft: #f9e9e4;
+  --color-terracotta-ink: #96412d;
+  --color-slate-soft: #e8eff4;
+  --color-slate-ink: #3c5468;
+  --color-ink: #17211f;
+  --color-muted: #596764;
+  --color-line: #e3e9e8;
+  /* Page canvas behind white cards, and XP gold. */
+  --color-canvas: #f4f7f7;
+  --color-gold: #dfa844;
+  --color-gold-soft: #fbf2df;
+  --color-gold-ink: #75530f;
+
+  /* Calmer type: the heavy weights resolve to semibold. */
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 650;
 
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -44,21 +48,18 @@ body {
 
 h1, h2, h3, .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
 }
 
-/* Visible keyboard focus everywhere (forest on light, light pink on the green rail). */
+/* Visible keyboard focus everywhere. */
 :focus-visible {
   outline: 3px solid var(--color-forest);
   outline-offset: 2px;
   border-radius: 6px;
 }
-.on-forest :focus-visible {
-  outline-color: var(--color-pink-light);
-}
 
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[0.9375rem] font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
 }
 
 @utility btn-primary {
@@ -66,19 +67,19 @@ h1, h2, h3, .font-display {
 }
 
 @utility btn-secondary {
-  @apply btn border-2 border-forest bg-white text-forest hover:bg-mint-soft;
+  @apply btn border border-line bg-white text-ink hover:border-forest hover:text-forest;
 }
 
 @utility btn-danger {
-  @apply btn border-2 border-terracotta bg-white text-terracotta-ink hover:bg-terracotta-soft;
+  @apply btn border border-terracotta bg-white text-terracotta-ink hover:bg-terracotta-soft;
 }
 
 @utility btn-sm {
-  @apply min-h-9 rounded-full px-3.5 py-1.5 text-sm;
+  @apply min-h-9 rounded-lg px-3.5 py-1.5 text-sm;
 }
 
 @utility card {
-  @apply rounded-3xl border border-forest/5 bg-white p-5 shadow-[0_1px_2px_rgba(9,61,50,0.05),0_12px_32px_-20px_rgba(9,61,50,0.28)] sm:p-7;
+  @apply rounded-2xl border border-line/70 bg-white p-4 shadow-[0_1px_2px_rgba(23,33,31,0.03)] sm:p-6;
 }
 
 @utility field-label {
@@ -86,16 +87,16 @@ h1, h2, h3, .font-display {
 }
 
 @utility field-input {
-  @apply block min-h-11 w-full rounded-xl border-2 border-line bg-white px-3.5 py-2 text-base text-ink placeholder:text-muted/70 focus:border-forest;
+  @apply block min-h-11 w-full rounded-xl border border-[#8a9794] bg-white px-3.5 py-2 text-base text-ink placeholder:text-muted/70 focus:border-forest;
 }
 
 @utility badge {
-  @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold;
+  @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold;
 }
 
 /* Pill chips in the header and on trail nodes. */
 @utility chip {
-  @apply inline-flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-extrabold whitespace-nowrap;
+  @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-bold whitespace-nowrap;
 }
 
 /* Gentle pulse around the current trail node (off for reduced motion). */

@@ -26,7 +26,7 @@ export function NotesPanel({ lineageId, initial }: { lineageId: string; initial:
   return (
     <section className="card space-y-3" aria-labelledby="notes-heading">
       <div className="flex items-baseline justify-between">
-        <h2 id="notes-heading" className="text-xl font-black text-forest">My notes</h2>
+        <h2 id="notes-heading" className="text-base font-black text-ink">My notes</h2>
         <span className="text-sm text-muted" aria-live="polite">
           {status === "saving" ? "Saving…" : status === "saved" ? "Saved" : status === "error" ? "Not saved, keep typing to retry" : "Only you can see these"}
         </span>

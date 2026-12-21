@@ -7,7 +7,7 @@ export function ImportForm() {
   const [state, action] = useActionState(importCourse, null);
   return (
     <form action={action} className="card space-y-4" aria-labelledby="upload-heading">
-      <h2 id="upload-heading" className="text-xl font-black text-forest">2. Upload it</h2>
+      <h2 id="upload-heading" className="text-base font-black text-ink">2. Upload it</h2>
       <div>
         <label htmlFor="course-file" className="field-label">Filled-in template (.docx, up to 4 MB)</label>
         <input

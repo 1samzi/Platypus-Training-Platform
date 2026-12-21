@@ -33,6 +33,8 @@ export type ReportRow = {
   email: string;
   role: "sales" | "tech";
   cohort: string | null;
+  /** When their oldest unfinished required course was assigned. */
+  assignedAt: string | null;
   lastActivity: string | null;
   completed: number;
   total: number;
@@ -93,6 +95,7 @@ export function buildReport(input: ReportInput): ReportRow[] {
       email: m.email,
       role: m.role,
       cohort: m.cohort,
+      assignedAt: mine.filter((e) => e.required && !e.completed_at).map((e) => e.assigned_at).sort()[0] ?? null,
       lastActivity: last,
       completed: p.completed,
       total: p.total,

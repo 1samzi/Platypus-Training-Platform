@@ -13,7 +13,7 @@ export default async function ResetPassword() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4">
       <div className="card space-y-5">
-        <h1 className="text-3xl font-black text-forest">Choose a new password</h1>
+        <h1 className="text-2xl font-black text-ink">Choose a new password</h1>
         <p className="text-muted">At least 10 characters, with letters and numbers.</p>
         <ResetForm />
       </div>

@@ -91,6 +91,18 @@ automatically. It is numbered (PWW-0001, PWW-0002…).
 The **Dashboard** shows who is overdue, waiting for review or field ready. Filter by role, cohort or
 status, and use **Export CSV** to download the same table.
 
+- **Needs attention**: start here. Lists anyone overdue, stuck on a quiz, quiet for a week or without
+  training. Select a person to open their page.
+- **Sign-offs to review**: practicals waiting for you, oldest first.
+- **Training activity**: how many people trained each day over two weeks. Point at a bar for the exact
+  number, or open the table.
+- **Where everyone is**: head count at each stage. Select a stage to filter the team table.
+- **Cohort progress**, **Due in the next 7 days**, **Recently certified**, **Open invitations**: quick checks
+  before a one-to-one or a new start date.
+- **Quizzes people miss**: if many people miss the same quiz first time, the lesson or a question
+  probably needs rewording.
+- **Team progress**: everyone, with filters and a CSV export.
+
 ## If something goes wrong
 
 - **Someone can't sign in:** check they are active in **People**. Send a new invite, or ask them to use

@@ -8,7 +8,7 @@ export function CreateCourseForm() {
   const [state, action] = useActionState(createCourse, null);
   return (
     <form action={action} className="card space-y-4" aria-labelledby="new-course">
-      <h2 id="new-course" className="text-xl font-black text-forest">New course</h2>
+      <h2 id="new-course" className="text-base font-black text-ink">New course</h2>
       <div>
         <label htmlFor="course-title" className="field-label">Course title</label>
         <input id="course-title" name="title" required maxLength={120} className="field-input" placeholder="e.g. Body Language" />

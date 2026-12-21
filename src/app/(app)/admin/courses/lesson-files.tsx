@@ -8,7 +8,7 @@ export function LessonFilesPanel(props: { lessonId: string; files: ListedFile[];
   return (
     <section aria-labelledby="lesson-files" className="space-y-4 border-t border-line pt-5">
       <div>
-        <h3 id="lesson-files" className="text-xl font-black text-forest">Files</h3>
+        <h3 id="lesson-files" className="text-base font-black text-ink">Files</h3>
         <p className="text-sm text-muted">Learners see these under Materials. Only people assigned this course can open them.</p>
       </div>
       <FileList

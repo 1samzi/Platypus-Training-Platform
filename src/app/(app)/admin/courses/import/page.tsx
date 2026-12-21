@@ -17,7 +17,7 @@ export default async function ImportCoursePage() {
       </PageHeader>
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="template-heading" className="card space-y-4">
-          <h2 id="template-heading" className="text-xl font-black text-forest">1. Fill in the template</h2>
+          <h2 id="template-heading" className="text-base font-black text-ink">1. Fill in the template</h2>
           <ul className="list-disc space-y-1 pl-5 text-muted">
             <li>One course per file: a Course table, then a table for each lesson.</li>
             <li>Copy a Lesson or Question table to add more. Questions go right after their lesson.</li>

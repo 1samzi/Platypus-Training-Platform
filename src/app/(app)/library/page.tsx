@@ -84,7 +84,7 @@ export default async function Library({ searchParams }: PageProps<"/library">) {
         </EmptyState>
       ) : filtered ? (
         <section aria-labelledby="results">
-          <h2 id="results" className="mb-3 text-2xl font-black text-forest" aria-live="polite">
+          <h2 id="results" className="mb-3 text-lg font-black text-ink" aria-live="polite">
             {results.length === 0 ? "No matches" : `${results.length} ${results.length === 1 ? "result" : "results"}`}
           </h2>
           {results.length === 0 ? (
@@ -112,7 +112,7 @@ export default async function Library({ searchParams }: PageProps<"/library">) {
             return (
               <section key={s.id} aria-labelledby={`shelf-${s.id}`}>
                 <div className="mb-3 flex items-baseline justify-between gap-2">
-                  <h2 id={`shelf-${s.id}`} className="text-2xl font-black text-forest">{s.name}</h2>
+                  <h2 id={`shelf-${s.id}`} className="text-lg font-black text-ink">{s.name}</h2>
                   <Link href={libraryHref(f, { shelf: s.id })} className="text-sm font-bold text-forest underline underline-offset-4">
                     See shelf<span className="sr-only"> {s.name}</span>
                   </Link>

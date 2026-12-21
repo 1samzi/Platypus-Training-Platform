@@ -72,7 +72,7 @@ export function MfaFlow({ mode, destination }: { mode: "enroll" | "verify"; dest
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-2xl font-black text-forest">
+        <h1 className="text-lg font-black text-ink">
           {mode === "enroll" ? "Set up two-step verification" : "Enter your verification code"}
         </h1>
         <p className="mt-2 text-muted">

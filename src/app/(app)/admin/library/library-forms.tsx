@@ -72,7 +72,7 @@ export function ResourceForm({ resource, shelves }: { resource: Resource | null;
       </div>
 
       <fieldset className="space-y-4">
-        <legend className="text-lg font-black text-forest">What learners read</legend>
+        <legend className="text-base font-black text-ink">What learners read</legend>
         {isVideo && (
           <div>
             <label htmlFor="r-purpose" className="field-label">Why watch it</label>
@@ -95,7 +95,7 @@ export function ResourceForm({ resource, shelves }: { resource: Resource | null;
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-lg font-black text-forest">Rights</legend>
+        <legend className="mb-2 text-base font-black text-ink">Rights</legend>
         <div>
           <label htmlFor="r-rights" className="field-label">Usage rights</label>
           <select id="r-rights" name="rights" defaultValue={resource?.rights ?? "pending"} className="field-input">
