@@ -100,8 +100,10 @@ export function AppShell({
         {children}
       </main>
 
+      <div aria-hidden="true" className="lg:hidden print:hidden" style={{ height: process.env.HOST_BADGE_SPACE }} />
       {/* Mobile: bottom navigation */}
-      <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden">
+      <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white lg:hidden print:hidden"
+        style={{ paddingBottom: `calc(env(safe-area-inset-bottom) + ${process.env.HOST_BADGE_SPACE})` }}>
         <BottomLinks items={nav.bottom} />
       </nav>
     </div>
