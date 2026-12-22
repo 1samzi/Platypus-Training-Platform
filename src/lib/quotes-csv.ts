@@ -30,7 +30,28 @@ const COLUMN: Record<keyof LibraryQuote, string> = {
   code: "id", theme: "theme", quote: "takeaway", verse_reference: "reference", verse_text: "verse", translation: "translation",
 };
 
-/** Returns the quotes, or every problem found. Verse text is kept exactly as supplied. */
+/**
+ * Removes quotation marks left without a partner when a verse was cut from a longer passage.
+ * Only marks (and the space beside them) go; words, matched pairs and apostrophes stay.
+ */
+export function dropUnmatchedQuotes(text: string): string {
+  const chars = [...text];
+  const drop = new Set<number>();
+  const open: number[] = [];
+  const single: number[] = [];
+  chars.forEach((c, i) => {
+    if (c === "“") open.push(i);
+    else if (c === "”") { if (open.pop() === undefined) drop.add(i); }
+    else if (c === "‘") single.push(i);
+    // ’ is also the apostrophe: it closes a quote only when no letter follows.
+    else if (c === "’" && single.length && !/\p{L}/u.test(chars[i + 1] ?? "")) single.pop();
+  });
+  for (const i of [...open, ...single]) drop.add(i);
+  if (!drop.size) return text;
+  return chars.filter((_, i) => !drop.has(i)).join("").replace(/ {2,}/g, " ").trim();
+}
+
+/** Returns the quotes, or every problem found. Verse wording is kept as supplied. */
 export function readQuotes(csv: string): { quotes: LibraryQuote[]; problems: string[] } {
   const [header, ...rows] = parseCsv(csv);
   const at = (name: string) => header?.findIndex((h) => h.trim().toLowerCase() === name) ?? -1;
@@ -49,7 +70,7 @@ export function readQuotes(csv: string): { quotes: LibraryQuote[]; problems: str
     if (q.code && !/^[A-Za-z0-9_-]+$/.test(q.code)) problems.push(`Row ${i + 2}: id may use only letters, numbers, - and _.`);
     if (seen.has(q.code)) problems.push(`Row ${i + 2}: id ${q.code} is used twice.`);
     seen.add(q.code);
-    return { ...q, code: `LIB-${q.code}` };
+    return { ...q, code: `LIB-${q.code}`, verse_text: dropUnmatchedQuotes(q.verse_text) };
   });
   if (!quotes.length) problems.push("No quotes found.");
   return { quotes, problems };

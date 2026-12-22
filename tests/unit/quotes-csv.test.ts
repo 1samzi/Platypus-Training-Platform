@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseCsv, readQuotes } from "@/lib/quotes-csv";
+import { dropUnmatchedQuotes, parseCsv, readQuotes } from "@/lib/quotes-csv";
 
 // Fictional rows only; the owner's file stays out of the repository.
 const HEAD = "id,theme,reference,translation,verse,daily_reminder,takeaway";
@@ -10,10 +10,17 @@ describe("quote file", () => {
     expect(() => parseCsv('a,"open')).toThrow(/quoted/);
   });
 
-  it("maps the columns and keeps the verse text as supplied", () => {
+  it("maps the columns and drops the unmatched quotation mark", () => {
     const { quotes, problems } = readQuotes(`${HEAD}\nT1,Courage,Fixture 1:1,World English Bible,"“Fixture verse, unclosed.",ignored,Fixture takeaway.`);
     expect(problems).toEqual([]);
-    expect(quotes).toEqual([{ code: "LIB-T1", theme: "Courage", quote: "Fixture takeaway.", verse_reference: "Fixture 1:1", verse_text: "“Fixture verse, unclosed.", translation: "World English Bible" }]);
+    expect(quotes).toEqual([{ code: "LIB-T1", theme: "Courage", quote: "Fixture takeaway.", verse_reference: "Fixture 1:1", verse_text: "Fixture verse, unclosed.", translation: "World English Bible" }]);
+  });
+
+  it("removes only quotation marks without a partner", () => {
+    expect(dropUnmatchedQuotes("“ ‘One. “ ‘Two won’t.")).toBe("One. Two won’t.");
+    expect(dropUnmatchedQuotes("He said, ‘Give.’ ”")).toBe("He said, ‘Give.’");
+    expect(dropUnmatchedQuotes("The end.”")).toBe("The end.");
+    for (const ok of ["Say “yes” or ‘no.’ It’s the workers’ day.", "Plain."]) expect(dropUnmatchedQuotes(ok)).toBe(ok);
   });
 
   it("reports every problem with its row", () => {
