@@ -51,7 +51,23 @@ export function dropUnmatchedQuotes(text: string): string {
   return chars.filter((_, i) => !drop.has(i)).join("").replace(/ {2,}/g, " ").trim();
 }
 
-/** Returns the quotes, or every problem found. Verse wording is kept as supplied. */
+/** Straight apostrophes become curly, as in the verses. */
+export const curlyApostrophes = (text: string) => text.replace(/'/g, "’");
+
+/**
+ * Gives every verse the same punctuation: starts with a capital, ends as a sentence, and uses
+ * double quotation marks for speech. Only punctuation and the first letter change, never words.
+ */
+export function tidyVerse(text: string): string {
+  let t = dropUnmatchedQuotes(curlyApostrophes(text));
+  if (!t.includes("“")) t = t.replace(/‘(.*?)’(?!\p{L})/gu, "“$1”");
+  // Speech that is the whole verse needs no marks; most of these verses have none.
+  t = t.replace(/^“([^“”]*)”$/, "$1");
+  t = t.replace(/^([“‘]*)(\p{Ll})/u, (_, marks: string, letter: string) => marks + letter.toUpperCase());
+  return t.replace(/[,;:](?=[”’]*$)/, ".").replace(/([\p{L}\p{N}])([”’]*)$/u, "$1.$2");
+}
+
+/** Returns the quotes, or every problem found. Wording is kept as supplied; punctuation is tidied. */
 export function readQuotes(csv: string): { quotes: LibraryQuote[]; problems: string[] } {
   const [header, ...rows] = parseCsv(csv);
   const at = (name: string) => header?.findIndex((h) => h.trim().toLowerCase() === name) ?? -1;
@@ -70,7 +86,7 @@ export function readQuotes(csv: string): { quotes: LibraryQuote[]; problems: str
     if (q.code && !/^[A-Za-z0-9_-]+$/.test(q.code)) problems.push(`Row ${i + 2}: id may use only letters, numbers, - and _.`);
     if (seen.has(q.code)) problems.push(`Row ${i + 2}: id ${q.code} is used twice.`);
     seen.add(q.code);
-    return { ...q, code: `LIB-${q.code}`, verse_text: dropUnmatchedQuotes(q.verse_text) };
+    return { ...q, code: `LIB-${q.code}`, quote: curlyApostrophes(q.quote), verse_text: tidyVerse(q.verse_text) };
   });
   if (!quotes.length) problems.push("No quotes found.");
   return { quotes, problems };

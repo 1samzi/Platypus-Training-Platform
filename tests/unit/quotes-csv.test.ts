@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dropUnmatchedQuotes, parseCsv, readQuotes } from "@/lib/quotes-csv";
+import { dropUnmatchedQuotes, parseCsv, readQuotes, tidyVerse } from "@/lib/quotes-csv";
 
 // Fictional rows only; the owner's file stays out of the repository.
 const HEAD = "id,theme,reference,translation,verse,daily_reminder,takeaway";
@@ -21,6 +21,14 @@ describe("quote file", () => {
     expect(dropUnmatchedQuotes("He said, ‘Give.’ ”")).toBe("He said, ‘Give.’");
     expect(dropUnmatchedQuotes("The end.”")).toBe("The end.");
     for (const ok of ["Say “yes” or ‘no.’ It’s the workers’ day.", "Plain."]) expect(dropUnmatchedQuotes(ok)).toBe(ok);
+  });
+
+  it("gives every verse the same punctuation without changing words", () => {
+    expect(tidyVerse("for we walk, and don't stop;")).toBe("For we walk, and don’t stop.");
+    expect(tidyVerse("he said, ‘It’s the farm’s day.’ ”")).toBe("He said, “It’s the farm’s day.”");
+    expect(tidyVerse("Let your ‘Yes’ be ‘Yes’:")).toBe("Let your “Yes” be “Yes”.");
+    expect(tidyVerse("“Be still.”")).toBe("Be still.");
+    for (const ok of ["Who is this?", "You say, “My power did it.”", "“A,” he said, “is ‘B.’”"]) expect(tidyVerse(ok)).toBe(ok);
   });
 
   it("reports every problem with its row", () => {
