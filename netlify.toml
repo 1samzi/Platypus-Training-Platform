@@ -1,0 +1,12 @@
+# Netlify hosting (trial copy for the partner, D-051). Vercel settings stay in vercel.json.
+[build]
+  # Called directly: "pnpm run" would first repeat the whole install.
+  command = "node_modules/.bin/next build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Next.js needs a flat node_modules here (Netlify's advice for pnpm).
+  PNPM_FLAGS = "--shamefully-hoist"
+  # These three are public by design and appear in the built pages. Real secrets are still scanned for.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,APP_URL"

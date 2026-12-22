@@ -1,7 +1,7 @@
 # Deployment checklist
 
 Production stays private until the owner approves going live. Work through this list for staging
-first, then repeat it for production.
+first, then repeat it for production. For a quick trial with made-up people, see [TRIAL.md](TRIAL.md).
 
 ## Accounts and monthly cost (about 50 users)
 
@@ -22,7 +22,7 @@ pnpm exec supabase link --project-ref <project ref>
 ```
 
 ```powershell
-pnpm exec supabase db push
+pnpm exec supabase db push --remote
 ```
 
 - [ ] Check that the `academy-files` storage bucket exists and is **not public** (Storage → Buckets).

@@ -17,6 +17,7 @@
     "db:env": "tsx scripts/write-env.ts",
     "setup:admin": "tsx scripts/setup-admin.ts",
     "seed:demo": "tsx scripts/seed-demo.ts",
+    "trial:env": "tsx scripts/trial-env.ts",
     "import:starter": "tsx scripts/import-starter.ts",
     "import:quotes": "tsx scripts/import-quotes.ts",
     "backup:files": "tsx scripts/backup-files.ts",

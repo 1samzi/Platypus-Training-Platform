@@ -61,3 +61,6 @@ design/logos/*-Transparent.png
 
 # Local backups (private material)
 /backups/
+
+# netlify
+.netlify/

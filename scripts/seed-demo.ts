@@ -4,8 +4,10 @@
  *   pnpm seed:demo                       # into the only real organization
  *   pnpm seed:demo --org "Platypus Window Wash"
  *
- * Refuses to run against anything but a local Supabase. All content is fictional.
- * Every demo person signs in with DEMO_PASSWORD below at /login/sales or /login/tech.
+ * Refuses to run against anything but a local Supabase, unless --trial is given for a separate
+ * online trial project (docs/TRIAL.md). A trial needs its own DEMO_PASSWORD in the environment:
+ * the local one below is in the repository. Never use --trial on the real site's project.
+ * All content is fictional. Demo people sign in at /login/sales or /login/tech.
  */
 import { config } from "dotenv";
 import { parseArgs } from "node:util";
@@ -13,7 +15,8 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 config({ path: ".env.local" });
 
-export const DEMO_PASSWORD = "Demo-viewing-2027";
+const LOCAL_PASSWORD = "Demo-viewing-2027";
+let demoPassword = LOCAL_PASSWORD;
 const DOMAIN = "demo.platypus.local";
 
 type Person = { key: string; name: string; role: "sales" | "tech"; cohort: string; progress: "none" | "started" | "failed-quiz" | "done" };
@@ -50,12 +53,19 @@ const LESSONS: LessonSpec[] = [
   { title: "Leaving well", minutes: 5, objective: "End every conversation on good terms.", body: "Thank them, leave a card, and close the gate behind you.", practice: "", quiz: [] },
 ];
 
-function assertLocal(url: string) {
+function choosePassword(url: string, trial: boolean) {
   const host = new URL(url).hostname;
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(host)) {
-    console.error(`Refusing to seed demo data into ${host}. Demo data is for the local database only.`);
+  if (["localhost", "127.0.0.1", "[::1]"].includes(host)) return;
+  if (!trial) {
+    console.error(`Refusing to seed demo data into ${host}. Demo data is for the local database or a separate trial (--trial).`);
     process.exit(1);
   }
+  const own = process.env.DEMO_PASSWORD ?? "";
+  if (own.length < 14 || own === LOCAL_PASSWORD) {
+    console.error("An online trial needs its own DEMO_PASSWORD of at least 14 characters. Nothing was changed.");
+    process.exit(1);
+  }
+  demoPassword = own;
 }
 
 async function must<T>(p: PromiseLike<{ data: T; error: unknown }>, what: string): Promise<NonNullable<T>> {
@@ -85,7 +95,7 @@ async function ensurePerson(db: SupabaseClient, orgId: string, p: Person, cohort
   const email = `${p.key}@${DOMAIN}`;
   const { data: existing } = await db.from("memberships").select("id").eq("email", email).maybeSingle();
   if (existing) return existing.id as string;
-  const { data, error } = await db.auth.admin.createUser({ email, password: DEMO_PASSWORD, email_confirm: true });
+  const { data, error } = await db.auth.admin.createUser({ email, password: demoPassword, email_confirm: true });
   if (error || !data.user) throw new Error(`create ${email}: ${error?.message}`);
   const m = await must(
     db.from("memberships").insert({ org_id: orgId, user_id: data.user.id, email, display_name: p.name, role: p.role, active: true, joined_at: new Date().toISOString() }).select("id").single(),
@@ -354,14 +364,14 @@ async function ensureLibraryAndDaily(db: SupabaseClient, orgId: string, saverMem
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { org: { type: "string" } } });
+  const { values } = parseArgs({ options: { org: { type: "string" }, trial: { type: "boolean", default: false } } });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) {
     console.error("Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY in .env.local (run pnpm db:env).");
     process.exit(1);
   }
-  assertLocal(url);
+  choosePassword(url, values.trial);
   const db = createClient(url, key, { auth: { persistSession: false } });
   const org = await findOrg(db, values.org);
 
@@ -385,7 +395,7 @@ async function main() {
   await ensureLibraryAndDaily(db, org.id, members.get("avery")!);
 
   console.log(`\nDemo data ready in "${org.name}".`);
-  console.log("Sign in at http://localhost:3000/login with any of these (password is DEMO_PASSWORD in scripts/seed-demo.ts):\n");
+  console.log(`Sign in at ${process.env.APP_URL ?? "http://localhost:3000"}/login with any of these (password: ${demoPassword === LOCAL_PASSWORD ? "LOCAL_PASSWORD in scripts/seed-demo.ts" : "DEMO_PASSWORD in your trial settings"}):\n`);
   for (const p of PEOPLE) console.log(`  ${p.role.padEnd(5)}  ${p.key}@${DOMAIN}  ${p.name}  (${p.progress})`);
   console.log("");
 }
